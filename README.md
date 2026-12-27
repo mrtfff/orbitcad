@@ -4,7 +4,7 @@
 
 Gezegen etrafında fırlatılan bir nesnenin (topun) hareketini **sıfırdan türetmeli** olarak inceleyen iki dilli (TR/EN) dokümantasyon, 15 araştırma notu, 114 formüllük makine okunabilir kayıt; çalışan bir Python hesap + grafik aracı (`orbit_tool`) ve **OrbitCAD** web/CAD uygulaması (`web/`: Three.js 3B simülasyon, 2B teknik çizim, formül kütüphanesi, doğrulama).
 
-> Durum (2026-12-27): 15 araştırma notu (toplam ~15.500 satır), iki dilli dokümantasyon (01–09), 114 formüllük kayıt, Python hesap + grafik aracı (19/19 doğrulama, 26 pytest), teknik SVG + DXF R12 çıktısı ve **web/CAD uygulaması** tamamlandı. Web: 12 hazır senaryo, 23 gezegen preseti, 21 nesne şablonu, 3B viewport (katmanlar, 4 kamera modu, sürükle-bırak fırlatma, PNG/GLB/JSON), 2B teknik çizim (SVG/PNG/DXF), 114 formül (KaTeX), 16 tarayıcı içi doğrulama; JS birim testleri 14/14, Playwright uçtan uca 161/161. Sıradaki aşama: ek CAD yetenekleri (STEP/STL/3MF, ölçüm araçları, gelişmiş ölçülendirme).
+> Durum (2026-12-27): 15 araştırma notu (toplam ~15.500 satır), iki dilli dokümantasyon (01–09), 114 formüllük kayıt, Python hesap + grafik aracı (19/19 doğrulama, 26 pytest), teknik SVG + DXF R12 çıktısı ve **web/CAD uygulaması** tamamlandı. Web: 12 hazır senaryo, 23 gezegen preseti, 21 nesne şablonu, 3B viewport (katmanlar, 4 kamera modu, sürükle-bırak fırlatma, PNG/GLB/JSON), 2B teknik çizim (SVG/PNG/DXF), 114 formül (KaTeX), 16 tarayıcı içi doğrulama; JS birim testleri 14/14, Playwright uçtan uca 170/170. Sıradaki aşama: ek CAD yetenekleri (STEP/STL/3MF, ölçüm araçları, gelişmiş ölçülendirme).
 
 ## Klasör yapısı
 
@@ -42,7 +42,7 @@ python3 -m pytest arac/tests -q
 cd web
 python3 -m http.server 8080      # http://127.0.0.1:8080/
 node --test tests/core.test.mjs  # 14 JS testi
-python3 tests/e2e_web.py         # 161 Playwright kontrolü (ayrı terminalde sunucu açıkken)
+python3 tests/e2e_web.py         # 170 Playwright kontrolü (ayrı terminalde sunucu açıkken)
 ```
 
 Ayrıntılar, sayfa sayfa özellikler ve dosya haritası: [`web/README.md`](web/README.md).
@@ -56,10 +56,10 @@ Ayrıntılar, sayfa sayfa özellikler ve dosya haritası: [`web/README.md`](web/
 - **Örnekler:** 10 JSON senaryosu (`arac/ornekler/`), çıktılar `arac/cikti/ornek-*/` (JSON, CSV, PNG, `*_teknik.svg`, `*_teknik.dxf`), hız taraması `arac/cikti/ornek-sweep/`.
 - **CAD ilk sürümü:** `cad_export.py` her senaryo için ölçülü teknik SVG ve DXF R12 üretir (ölçek çubuğu, P/A işaretleri, 2a ölçüsü, başlık bloğu; DXF FreeCAD'de içe aktarımı doğrulandı). Kullanıcı notu doğrultusunda nihai hedef gerçek anlamda CAD sınıfı bir yörünge tasarım yazılımıdır: parametrik model, katmanlar, 3B viewport, 2B teknik resim, STEP/STL/3MF/DXF/glTF dışa aktarım (bkz. `tasarim/00-MIMARI.md` §6.4).
 - **OrbitCAD web/CAD uygulaması (`web/`):**
-  - **3B sayfası:** JS hesap motoru (bağlantılı R/M/g/ρ, 4 gezegen modeli, J2, atmosfer, impuls/sürekli itki, sekme, RK45/RK4/Kepler/`all`, enerji ve SOI kaçış tanımları, çok tur); Three.js 0.188 viewport (gezegen/oblate elipsoit + **dönen prosedürel yüzey dokusu**, **tüm hesaplanan turları çizen** yörünge tüpü, uçulan iz, hız vektörü, apsisler, SOI, dönen yer izi, olay işaretleri); **görsel dönüş fiziksel ω·t açısıyla** (HUD’da anlık açı; "Dönme / 8 sn" oynatma hızı); **zaman çubuğunda hızlı Tur sayısı** (kaç tur hesaplanacağı; otomatik süre = tur × periyot); 12 hazır senaryo, 23 gezegen preseti, 21 nesne şablonu (8 spor topu + 13 malzeme bilyesi; kütle = ρ·V, ağırlık = m·g_eff); sürükle-bırak fırlatma (dönen gezegende gövde çerçevesine dönüşümlü); 4 kamera modu; 8 katman; 22 filtreli gösterge; tanılama/karşılaştırma; gezegen kaydetme (`localStorage`); JSON/PNG/**GLB** dışa aktarım.
+  - **3B sayfası:** JS hesap motoru (bağlantılı R/M/g/ρ, 4 gezegen modeli, J2, atmosfer, impuls/sürekli itki, sekme, RK45/RK4/Kepler/`all`, enerji ve SOI kaçış tanımları, çok tur); Three.js 0.188 viewport (gezegen/oblate elipsoit + **dönen prosedürel yüzey dokusu**, **tüm hesaplanan turları çizen** yörünge tüpü, uçulan iz, hız vektörü, apsisler, SOI, dönen yer izi, olay işaretleri); **görsel dönüş fiziksel ω·t açısıyla** (HUD’da anlık açı; "Dönme / 8 sn" oynatma hızı); **zaman çubuğunda hızlı Tur sayısı** (kaç tur hesaplanacağı; otomatik süre = tur × periyot) ve **görüntü aralığı** (Göster [ilk]–[son] tur: 100 tur içinden 10–20 veya 20–30 gibi aralıklar ya da Tümü; zaman çubuğu, oynatma, tüp, iz, yer izi ve işaretler o pencereye süzülür); 12 hazır senaryo, 23 gezegen preseti, 21 nesne şablonu (8 spor topu + 13 malzeme bilyesi; kütle = ρ·V, ağırlık = m·g_eff); sürükle-bırak fırlatma (dönen gezegende gövde çerçevesine dönüşümlü); 4 kamera modu; 8 katman; 22 filtreli gösterge; tanılama/karşılaştırma; gezegen kaydetme (`localStorage`); JSON/PNG/**GLB** dışa aktarım.
   - **Teknik çizim sayfası:** ölçekli yörünge düzlemi izdüşümü (ızgara, gezegen/küre veya elips, yörünge, P/A, `2a` ölçüsü, ölçek çubuğu, antet bloğu); 7 katman; **SVG, PNG, DXF R12** indirme (web DXF FreeCAD'de 1208 nesneyle doğrulandı); yazdırma.
   - **Formüller:** 114 formül, 13 kategori, yerel KaTeX, arama, TR/EN adlar. **Doğrulama:** 16/16 kontrol tarayıcıda canlı (~80 ms).
-  - **Test:** Node 14/14 (`web/tests/core.test.mjs`), Playwright uçtan uca 161/161 (`web/tests/e2e_web.py`; 12 örnek, 23 preset, 21 şablon, formlar, sürükle-bırak, indirmeler, 4 sayfa, mobil).
+  - **Test:** Node 14/14 (`web/tests/core.test.mjs`), Playwright uçtan uca 170/170 (`web/tests/e2e_web.py`; 12 örnek, 23 preset, 21 şablon, formlar, sürükle-bırak, indirmeler, 4 sayfa, mobil).
 
 ## Dokümantasyon haritası
 
@@ -83,7 +83,7 @@ Ayrıntılar, sayfa sayfa özellikler ve dosya haritası: [`web/README.md`](web/
 | Web/CAD: JS çekirdek portu (RK45/RK4/Kepler, olaylar, tanılama) + Three.js 3B viewport | Tamam (`web/index.html`) |
 | Web/CAD: formlar, sürükle-bırak fırlatma, kamera, katmanlar, göstergeler, localStorage, JSON/PNG/GLB | Tamam (`web/js/app3d.js`, `viewer3d.js`) |
 | Web/CAD: teknik çizim (SVG/PNG/DXF) + formül (KaTeX) + doğrulama sayfaları | Tamam (`teknik.html`, `formuller.html`, `dogrulama.html`) |
-| Web/CAD testleri: Node 14 + Playwright 161 kontrol | Tamam (`web/tests/`) |
+| Web/CAD testleri: Node 14 + Playwright 170 kontrol | Tamam (`web/tests/`) |
 | Web/CAD ek CAD yetenekleri: STEP/STL/3MF, ölçüm araçları, gelişmiş ölçülendirme, PDF | Sıradaki |
 | Python CAD dışa aktarımı: STEP/STL/3MF + gelişmiş ölçülendirme | Sıradaki |
 

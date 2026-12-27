@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { norm, normalize, cross } from './constants.js';
+import { interpolateStateAt } from './simulate.js';
 
 /** Fizik (z-up) → Three.js (Y-up, sağ el): (x,y,z)_phys -> (x, z, -y)_three */
 export function toThree(v) { return new THREE.Vector3(v[0], v[2], -v[1]); }
@@ -24,6 +25,9 @@ export class Viewer3D {
     this._groundTrackPoints = null;
     this.spinAngle = 0; // gezegenin görsel dönüş açısı [rad] (fizik +z ekseni = Three.js +Y)
     this._planetTexCache = new Map();
+    // görüntülenen zaman penceresi (tur aralığı); varsayılan: tüm simülasyon
+    this.viewT0 = 0; this.viewT1 = Infinity; this.viewIsFull = true;
+    this.viewIndexStart = 0; this.viewIndexEnd = 0;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -323,24 +327,34 @@ export class Viewer3D {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Yeni simülasyon sonucunu sahneye yükle. */
-  setResult(result, planet) {
+  /**
+   * Yeni simülasyon sonucunu sahneye yükle.
+   * view: { t0, t1, full, elsStart } — görüntülenecek zaman penceresi (tur aralığı).
+   * Tüm simülasyon `result` içinde durur; görüntüleyici yalnızca [t0, t1] penceresini çizer.
+   */
+  setResult(result, planet, view = null) {
     this.result = result;
     this.planet = planet;
     const R = planet.radius;
     const samples = result.samples;
     const n = samples.t.length;
+    const ts = samples.t, totalT = ts[n - 1];
+    const vt0 = view && Number.isFinite(view.t0) ? Math.max(ts[0], Math.min(totalT, view.t0)) : ts[0];
+    const vt1 = view && Number.isFinite(view.t1) ? Math.max(vt0, Math.min(totalT, view.t1)) : totalT;
+    this.viewT0 = vt0; this.viewT1 = vt1;
+    this.viewIsFull = !view || !!view.full || (vt0 <= ts[0] + 1e-12 && vt1 >= totalT - 1e-12);
+    const epsT = Math.max(1e-12, (totalT - ts[0]) * 1e-12);
+    let i0 = 0; while (i0 + 1 < n && ts[i0 + 1] <= vt0 + epsT) i0++;
+    let i1 = n - 1; while (i1 > 0 && ts[i1 - 1] >= vt1 - epsT) i1--;
+    if (i1 < i0) i1 = i0;
+    this.viewIndexStart = i0; this.viewIndexEnd = i1;
+    this.orbitMaxR = 1;
     this.samplesScene = [];
-    let maxR = 1;
     for (let i = 0; i < n; i++) {
       const q = samples.r[i];
-      const v = new THREE.Vector3(q[0] / R, q[2] / R, -q[1] / R);
-      this.samplesScene.push(v);
-      const rn = Math.hypot(q[0], q[1], q[2]) / R;
-      if (rn > maxR) maxR = rn;
+      this.samplesScene.push(new THREE.Vector3(q[0] / R, q[2] / R, -q[1] / R));
     }
-    this.orbitMaxR = maxR;
-    this._lastFollowBall.copy(this.samplesScene[0]);
+    this._lastFollowBall.copy(this.samplesScene[i0]);
 
     // --- gezegen ölçeği
     this.planetMesh.scale.set(planet.equatorialRadius / R, planet.polarRadius / R, planet.equatorialRadius / R);
@@ -362,13 +376,13 @@ export class Viewer3D {
     for (let i = 0; i < n; i++) { const p = this.samplesScene[i]; pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; }
     const trailGeo = new THREE.BufferGeometry();
     trailGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    trailGeo.setDrawRange(0, 1);
+    trailGeo.setDrawRange(i0, 1); // iz yalnızca pencerenin başından itibaren çizilir
     this.trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x51d6ff, transparent: true, opacity: 0.95 }));
     this.trailGroup.clear(); this.trailGroup.add(this.trailLine);
 
-    // --- apsis işaretleri
+    // --- apsis işaretleri (tur aralığı seçiliyse pencerenin başındaki osculating elemanlar)
     this.apsidesGroup.clear();
-    const el = result.initial_elements;
+    const el = (view && view.elsStart) || result.initial_elements;
     const addMarker = (group, posPhys, color, radius = 0.032) => {
       if (!posPhys) return;
       const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 16, 12), new THREE.MeshBasicMaterial({ color }));
@@ -389,8 +403,10 @@ export class Viewer3D {
 
     // --- olay işaretleri
     this.markersGroup.clear();
+    const evEps = Math.max(1e-9, totalT * 1e-9);
     const addEventMarker = (te, color) => {
       if (te === null || te === undefined) return;
+      if (te < vt0 - evEps || te > vt1 + evEps) return; // pencere dışındaki olaylar çizilmez
       let i = 0, best = Infinity;
       for (let k = 0; k < n; k++) { const d = Math.abs(samples.t[k] - te); if (d < best) { best = d; i = k; } }
       const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ color }));
@@ -419,8 +435,8 @@ export class Viewer3D {
     this.velocityArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.5, 0x51d6ff, 0.11, 0.06);
     this.vectorGroup.add(this.velocityArrow);
 
-    // --- başlangıç topu konumu / kamera
-    this.ball.position.copy(this.samplesScene[0]);
+    // --- başlangıç topu konumu (pencerenin başı) / kamera
+    this.ball.position.copy(this.samplesScene[i0]);
     this.ball.scale.setScalar(this.ballVisualRadius * Math.max(1, Math.min(1.8, this.orbitMaxR * 0.35)));
     this.ballGlow.scale.setScalar(4.2);
     this.setLayers(this.layers);
@@ -430,29 +446,41 @@ export class Viewer3D {
 
   _rebuildOrbitTube(result, planet) {
     this.orbitGroup.clear();
-    const n = this.samplesScene.length;
+    const R = planet.radius;
+    const samples = result.samples;
+    const n = samples.t.length;
     const el = result.initial_elements;
-    const ts = result.samples.t;
-    const total = ts[n - 1];
-    const singleLoop = !(el.period !== null && el.period > 0 && total > el.period * 1.002);
-    // TÜM hesaplanan süre boyunca (tüm turlar) örneklerden eğri kurulur; böylece
-    // "tur sayısı" değiştirilince kaç tur hesaplandıysa hepsi çizilir (J2'de rozet).
-    const idx = [];
-    const maxPts = 1500;
-    const step = Math.max(1, Math.ceil(n / maxPts));
-    for (let i = 0; i < n; i += step) idx.push(i);
-    if (idx[idx.length - 1] !== n - 1) idx.push(n - 1);
-    const pts = idx.map((i) => this.samplesScene[i].clone());
+    const ts = samples.t, totalT = ts[n - 1];
+    const t0 = this.viewT0, t1 = this.viewT1;
+    const period = el.period;
+    const singleLoop = !(period !== null && period > 0 && totalT > period * 1.002);
+    // Görüntülenen pencere [t0, t1] (tüm turlar ya da seçili tur aralığı) eşit zaman
+    // aralıklarıyla N+1 noktaya yeniden örneklenir (Hermite interpolasyon) ve tüp bu
+    // noktalardan kurulur; böylece pencere sınırları tam ve eğri her turda düzgündür.
+    const N = 1500;
+    const pts = [];
+    for (let k = 0; k <= N; k++) {
+      const tk = t0 + (t1 - t0) * k / N;
+      let q;
+      if (tk <= ts[0]) q = samples.r[0];
+      else if (tk >= totalT) q = samples.r[n - 1];
+      else q = interpolateStateAt(samples, tk).r;
+      pts.push(new THREE.Vector3(q[0] / R, q[2] / R, -q[1] / R));
+    }
     if (pts.length < 2) return;
-    // Kapalı tüp yalnızca tek turluk ve başı sonu birleşen yörüngede kullanılır; çok turlu
-    // eğri açık uçlu kurulur (kapalı eğri tekrarlanan turları bozar).
-    let closed = singleLoop && pts[0].distanceTo(pts[pts.length - 1]) < Math.max(1e-4, this.orbitMaxR * 2e-3);
-    if (closed && pts.length > 3 && pts[0].distanceTo(pts[pts.length - 1]) < Math.max(1e-5, this.orbitMaxR * 1e-3)) pts.pop();
+    let maxR = 1;
+    for (const p of pts) { const rn = p.length(); if (rn > maxR) maxR = rn; }
+    this.orbitMaxR = maxR;
+    // Kapalı tüp yalnızca TÜM simülasyon tek turluk ve başı sonu birleşen yörünge ise;
+    // çok turlu veya pencereli görünümde eğri açık uçlu kurulur (kapalı eğri tekrarlanan
+    // turları bozar).
+    let closed = this.viewIsFull && singleLoop && pts[0].distanceTo(pts[pts.length - 1]) < Math.max(1e-4, maxR * 2e-3);
+    if (closed && pts.length > 3 && pts[0].distanceTo(pts[pts.length - 1]) < Math.max(1e-5, maxR * 1e-3)) pts.pop();
     const curve = new THREE.CatmullRomCurve3(pts, closed, 'centripetal', 0.5);
     const segs = Math.min(2600, Math.max(160, pts.length * 2));
     this.orbitPointCount = pts.length;
     this.orbitClosed = closed;
-    const tubeR = Math.max(0.0065, Math.min(0.09, this.orbitMaxR * 0.0014));
+    const tubeR = Math.max(0.0065, Math.min(0.09, maxR * 0.0014));
     try {
       const tubeGeo = new THREE.TubeGeometry(curve, segs, tubeR, 8, closed);
       const tubeMat = new THREE.MeshBasicMaterial({ color: 0xff8a4c, transparent: true, opacity: 0.92 });
@@ -460,15 +488,16 @@ export class Viewer3D {
       tube.name = 'OrbitTube';
       this.orbitGroup.add(tube);
       // ince parlak çekirdek (CAD vurgusu)
-      const core = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffd7b8, transparent: true, opacity: 0.85 }));
-      if (!closed) { core.geometry.dispose(); this.orbitGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), core.material)); }
-      else this.orbitGroup.add(core);
+      const coreGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      const coreMat = new THREE.LineBasicMaterial({ color: 0xffd7b8, transparent: true, opacity: 0.85 });
+      this.orbitGroup.add(closed ? new THREE.LineLoop(coreGeo, coreMat) : new THREE.Line(coreGeo, coreMat));
     } catch (e) {
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
-      this.orbitGroup.add(new THREE.Line(closed ? new THREE.LineLoop(geo, new THREE.LineBasicMaterial({ color: 0xff8a4c })) : new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xff8a4c }))));
+      this.orbitGroup.add(closed ? new THREE.LineLoop(geo, new THREE.LineBasicMaterial({ color: 0xff8a4c })) : new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xff8a4c })));
     }
     // seyrek örnek noktaları (CAD izi hissi)
-    const dotGeo = new THREE.BufferGeometry().setFromPoints(pts.filter((_, i) => i % Math.max(1, Math.floor(pts.length / 36)) === 0));
+    const dotEvery = Math.max(1, Math.floor(pts.length / 36));
+    const dotGeo = new THREE.BufferGeometry().setFromPoints(pts.filter((_, i) => i % dotEvery === 0));
     this.orbitGroup.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0xffd0a8, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0.8 })));
   }
 
@@ -478,11 +507,11 @@ export class Viewer3D {
     if (!planet.isRotating || Math.abs(planet.omega) < 1e-15) return;
     const R = planet.radius, w = planet.omega;
     const t = result.samples.t, r = result.samples.r;
-    const n = t.length;
-    const step = Math.max(1, Math.floor(n / 1600));
+    const i0 = this.viewIndexStart || 0, i1 = Math.min(t.length - 1, this.viewIndexEnd === undefined ? t.length - 1 : this.viewIndexEnd);
+    const step = Math.max(1, Math.floor((i1 - i0 + 1) / 1600));
     const pts = [];
     const surf = (dir) => { const rs = planet.surfaceRadiusDir(dir); return [dir[0] * rs * 1.006, dir[1] * rs * 1.006, dir[2] * rs * 1.006]; };
-    for (let i = 0; i < n; i += step) {
+    for (let i = i0; i <= i1; i += step) {
       const ang = -w * t[i];
       const c = Math.cos(ang), s = Math.sin(ang);
       const x = r[i][0] * c - r[i][1] * s;
@@ -544,8 +573,10 @@ export class Viewer3D {
     // trail draw range (index oransal)
     if (this.trailLine) {
       const n = this.samplesScene.length;
-      const idx = Math.max(0, Math.min(n - 1, Math.round(sampleIndexFloat)));
-      this.trailLine.geometry.setDrawRange(0, idx + 1);
+      const i0 = this.viewIndexStart || 0;
+      const iLast = Math.min(n - 1, this.viewIndexEnd === undefined ? n - 1 : this.viewIndexEnd);
+      const idx = Math.max(i0, Math.min(iLast, Math.round(sampleIndexFloat)));
+      this.trailLine.geometry.setDrawRange(i0, idx - i0 + 1);
     }
     if (this.velocityArrow) {
       const sp = Math.hypot(vPhys[0], vPhys[1], vPhys[2]);

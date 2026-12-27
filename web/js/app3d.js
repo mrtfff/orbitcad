@@ -114,6 +114,7 @@ const state = {
   dragMode: false, dragState: null, sampleIdx: 0,
   viewer: null, currentExampleId: '02-dunya-yatay-firlatma-eliptik',
   updating: false, lastEls: null, lastInterp: null,
+  rangeCustom: false, viewRange: null, // görüntülenen tur aralığı (tam simülasyon her zaman hesaplanır)
 };
 window.__orbitcad = state; // test/otomasyon için
 
@@ -366,6 +367,7 @@ function applyScenario(ex, { autoRun = true } = {}) {
   if (!ex) return;
   const sc = ex.config ? ex : { id: ex.id, name: ex.name || 'Senaryo', desc: ex.desc || '', config: ex };
   const cfgIn = sc.config;
+  state.rangeCustom = false; // yeni senaryoda görüntü aralığı tüm turlar (1–N) olur
   const planet = buildPlanet(cfgIn.planet);
   // preset eşleşmesi
   let presetVal = '';
@@ -517,7 +519,14 @@ function buildConfigFromForm() {
     method: $('method').value,
     max_step: numOrNull('maxStepS'),
     rk4_dt: numOrNull('rk4DtS'),
-    n_samples: Math.max(50, Math.min(6000, Number($('nSamples').value) || 1200)),
+    n_samples: (() => {
+      // Çok turlu yörüngede örnek yoğunluğu: tur başına en az ~100 örnek (oynatma ve
+      // eğri interpolasyonu için); sabit süre girildiyse kullanıcı değeri korunur.
+      const nUser = Math.max(50, Math.min(12000, Number($('nSamples').value) || 1200));
+      const revs = Number($('revolutions').value) || 3;
+      const fixedDur = numOrNull('durationS') !== null;
+      return Math.min(12000, fixedDur ? nUser : Math.max(nUser, Math.ceil(revs * 100)));
+    })(),
   };
   return cfg;
 }
@@ -526,6 +535,73 @@ function buildConfigFromForm() {
 // Simülasyon çalıştırma ve sonuç işleme
 // ---------------------------------------------------------------------------
 function setLoading(on) { $('viewportLoading').hidden = !on; }
+
+// ---------------------------------------------------------------------------
+// Görüntü aralığı (tur aralığı): tam simülasyon hesaplanır; görüntüleyici ve zaman
+// çubuğu yalnızca seçilen tur aralığını [revFrom, revTo] (dahil) gösterir.
+// ---------------------------------------------------------------------------
+const fmtRevs = (v) => String(Number(Number(v).toFixed(2)));
+const revRangeEps = 1e-6;
+
+/** Sonuçtan görüntü penceresini hesaplar; revFrom/revTo alanlarını da günceller. */
+function computeViewRange(res, planet) {
+  const ts = res.samples.t;
+  const total = ts[ts.length - 1];
+  const per = res.initial_elements.period;
+  const totalRevs = per > 0 && Number.isFinite(per) ? total / per : null;
+  const fromEl = $('revFrom'), toEl = $('revTo'), allBtn = $('btnRevAll');
+  let from = 1, to = 1, t0 = ts[0], t1 = total, full = true;
+  if (totalRevs !== null && totalRevs > 1e-9) {
+    if (!state.rangeCustom) { from = 1; to = totalRevs; }
+    else {
+      from = Number(fromEl.value); to = Number(toEl.value);
+      if (!Number.isFinite(from)) from = 1;
+      if (!Number.isFinite(to)) to = totalRevs;
+      from = Math.min(Math.max(1, from), totalRevs);
+      to = Math.min(Math.max(from, to), totalRevs);
+    }
+    t0 = (from - 1) * per;
+    t1 = Math.min(total, to * per);
+    full = from <= 1 + revRangeEps && to >= totalRevs - revRangeEps;
+    fromEl.value = fmtRevs(from); toEl.value = fmtRevs(to);
+    fromEl.disabled = false; toEl.disabled = false; allBtn.disabled = false;
+  } else {
+    // bağlı olmayan yörünge (kaçış / çarpma): tur aralığı uygulanmaz, tüm süre görünür
+    fromEl.value = '1'; toEl.value = '1';
+    fromEl.disabled = true; toEl.disabled = true; allBtn.disabled = true;
+    from = 1; to = 1; t0 = ts[0]; t1 = total; full = true;
+  }
+  t0 = Math.max(ts[0], Math.min(total, t0));
+  t1 = Math.max(t0, Math.min(total, t1));
+  // pencere başındaki osculating elemanlar (apsis işaretleri için)
+  let elsStart = null;
+  try {
+    const st = interpolateStateAt(res.samples, t0);
+    elsStart = orbitElements(st.r, st.v, planet.mu, res.config_summary.use_j2 ? planet : null);
+  } catch { elsStart = null; }
+  return { t0, t1, full, from, to, totalRevs, elsStart };
+}
+
+/** Sonuç aynı kalır, yalnızca görüntülenen tur aralığı değişir: görüntüleyiciyi yeniden kurar. */
+function applyRangeChange(silent = false) {
+  const res = state.result;
+  if (!res || !state.planet) return;
+  const range = computeViewRange(res, state.planet);
+  state.viewRange = range;
+  state.playing = false;
+  $('btnPlay').textContent = '▶';
+  state.currentTime = range.t0;
+  state.viewer.setResult(res, state.planet, range);
+  $('layerGroundTrack').disabled = !(state.planet.isRotating && Math.abs(state.planet.omega) > 1e-15);
+  $('layerSOI').disabled = !(res.config_summary.soi_radius_m);
+  updateTimelineUI();
+  updateMetricCards();
+  updateHudForResult(res);
+  if (!silent) {
+    if (range.totalRevs === null) toast('Yörünge bağlı değil (kaçış/çarpma): tur aralığı uygulanmaz, tüm süre görünür.', '', 2600, 'range');
+    else toast(range.full ? 'Görüntü: tüm turlar (1.–' + fmtRevs(range.totalRevs) + '.)' : `Görüntü: ${fmtNum(range.from, 4)}.–${fmtNum(range.to, 4)}. turlar (t = ${fmtNum(range.t0, 6)} – ${fmtNum(range.t1, 6)} s)`, '', 2200, 'range');
+  }
+}
 function runFromUI() {
   setLoading(true);
   let res, cfg;
@@ -539,7 +615,6 @@ function runFromUI() {
     state.cfg = { ...cfg, planet };
     res = runSimulation(cfg);
     state.result = res;
-    state.currentTime = 0;
     state.playing = false;
     state.currentExampleId = state.currentExampleId || null;
     $('btnPlay').textContent = '▶';
@@ -548,8 +623,12 @@ function runFromUI() {
       version: 1, name: 'Mevcut senaryo', desc: '3B sayfasından aktarılan son hesaplama',
       config: { ...cfg, planet: planetDesc, n_samples: cfg.n_samples },
     });
-    // viewer
-    state.viewer.setResult(res, planet);
+    // görüntü aralığı (tur aralığı): kullanıcı özel aralık seçmediyse tüm turlar (1–N)
+    const range = computeViewRange(res, planet);
+    state.viewRange = range;
+    state.currentTime = range.t0;
+    // viewer — tam sonuç + görüntülenecek pencere
+    state.viewer.setResult(res, planet, range);
     state.speedRef = Math.max(1e-9, C.norm(res.initial_state.v0_m_s));
     // katman UI
     $('layerGroundTrack').disabled = !(planet.isRotating && Math.abs(planet.omega) > 1e-15);
@@ -651,7 +730,8 @@ function updateMetricCards() {
   const vesc = res.config_summary.use_j2 ? planet.escapeSpeed(r) : Math.sqrt(2 * planet.mu / rn);
   const vc = Math.sqrt(planet.mu / rn);
   const lat = Number($('launchLat').value) || 0;
-  setMetric('time', `${fmtTime(t)} <small>/ ${fmtTime(T)}</small>`);
+  const winRange = activeRange();
+  setMetric('time', `${fmtTime(t)} <small>/ ${fmtTime(winRange.t1)}</small>`);
   setMetric('speed', `${fmtSpeed(vn)}`);
   setMetric('altitude', `${fmtLen(alt)}`);
   setMetric('radius', `${fmtLen(rn)}`);
@@ -747,10 +827,23 @@ function sampleIndexAt(t) {
   const f = (t - ts[lo]) / (ts[hi] - ts[lo] || 1);
   return lo + f;
 }
-function revsInfoText(res, total) {
+function timelineInfoText(res, t, range) {
+  const ts = res.samples.t;
+  const total = ts[ts.length - 1];
   const per = res.initial_elements.period;
-  if (!(per > 0)) return '';
-  return ` · ${fmtNum(total / per, 4)} tur`;
+  let revTxt = '';
+  if (per > 0) {
+    revTxt = ` · ${fmtNum(total / per, 4)} tur`;
+    if (range && !range.full) revTxt += ` (görüntü ${fmtNum(range.from, 4)}.–${fmtNum(range.to, 6)}. tur)`;
+  }
+  return `t = ${fmtNum(t, 6)} s · toplam ${fmtNum(total, 6)} s${revTxt} · ${res.samples.t.length} örnek`;
+}
+function activeRange() {
+  const res = state.result;
+  const T = res ? res.samples.t[res.samples.t.length - 1] : 0;
+  const r = state.viewRange;
+  if (r && Number.isFinite(r.t0) && Number.isFinite(r.t1)) return r;
+  return { t0: 0, t1: T, full: true };
 }
 function updateRotationHud() {
   const el = $('hudRotation'); if (!el) return;
@@ -771,19 +864,23 @@ function updateRotationHud() {
 function updateTimelineUI() {
   const res = state.result;
   if (!res) return;
-  const T = res.samples.t[res.samples.t.length - 1];
-  $('timeSlider').max = String(T);
-  $('timeSlider').value = String(Math.min(state.currentTime, T));
-  $('timeLabel').textContent = `${fmtTime(state.currentTime)} / ${fmtTime(T)}`;
-  $('timelineInfo').textContent = `t = ${fmtNum(state.currentTime, 6)} s · toplam ${fmtNum(T, 6)} s${revsInfoText(res, T)} · ${res.samples.t.length} örnek`;
+  const range = activeRange();
+  state.currentTime = Math.max(range.t0, Math.min(range.t1, state.currentTime));
+  $('timeSlider').min = String(range.t0);
+  $('timeSlider').max = String(range.t1);
+  $('timeSlider').value = String(state.currentTime);
+  $('timeLabel').textContent = `${fmtTime(state.currentTime)} / ${fmtTime(range.t1)}`;
+  $('timelineInfo').textContent = timelineInfoText(res, state.currentTime, range);
   updateRotationHud();
   const chips = [];
   const ev = res.events, ed = res.escape_definitions;
-  if (ed.energy_threshold.time_s !== null) chips.push(['energy', 'Enerji eşiği', ed.energy_threshold.time_s]);
-  if (ed.soi.time_s !== null && ed.soi.time_s !== undefined) chips.push(['soi', 'SOI', ed.soi.time_s]);
-  if (ev.impact_time_s !== null) chips.push(['impact', 'Çarpışma', ev.impact_time_s]);
-  if (ev.bounce_count) chips.push(['bounce', `Sekme ×${ev.bounce_count}`, ev.bounces[0]?.time_s ?? 0]);
-  if (ev.stop_radius_time_s !== null && ev.stop_radius_time_s !== undefined) chips.push(['stop', 'Durdurma', ev.stop_radius_time_s]);
+  const eps = Math.max(1e-9, Math.abs(range.t1) * 1e-9);
+  const inWin = (tt) => tt !== null && tt !== undefined && tt >= range.t0 - eps && tt <= range.t1 + eps;
+  if (inWin(ed.energy_threshold.time_s)) chips.push(['energy', 'Enerji eşiği', ed.energy_threshold.time_s]);
+  if (inWin(ed.soi.time_s)) chips.push(['soi', 'SOI', ed.soi.time_s]);
+  if (inWin(ev.impact_time_s)) chips.push(['impact', 'Çarpışma', ev.impact_time_s]);
+  if (ev.bounce_count && inWin(ev.bounces[0]?.time_s ?? 0)) chips.push(['bounce', `Sekme ×${ev.bounce_count}`, ev.bounces[0]?.time_s ?? 0]);
+  if (inWin(ev.stop_radius_time_s)) chips.push(['stop', 'Durdurma', ev.stop_radius_time_s]);
   $('eventChips').innerHTML = chips.map(([cls, lbl, tt]) => `<button type="button" class="event-chip ${cls}" data-t="${tt}"><span class="dot"></span>${escHtml(lbl)} · ${fmtTime(tt)}</button>`).join('');
   for (const chip of $$('#eventChips .event-chip')) {
     chip.addEventListener('click', () => {
@@ -793,17 +890,17 @@ function updateTimelineUI() {
 }
 function refreshAtCurrentTime(dt) {
   const res = state.result; if (!res) return;
-  const T = res.samples.t[res.samples.t.length - 1];
-  state.currentTime = Math.max(0, Math.min(T, state.currentTime));
+  const range = activeRange();
+  state.currentTime = Math.max(range.t0, Math.min(range.t1, state.currentTime));
   const ctx = computeLiveContext(); if (!ctx) return;
-  const { t, r, v, T: total } = ctx;
+  const { t, r, v } = ctx;
   const sidx = sampleIndexAt(t);
   state.viewer.updateAtTime(t, r, v, sidx, state.speedRef);
   state.viewer.updateCamera(dt, state.viewer.ball.position.clone());
   state.viewer.render(dt);
   $('timeSlider').value = String(t);
-  $('timeLabel').textContent = `${fmtTime(t)} / ${fmtTime(total)}`;
-  $('timelineInfo').textContent = `t = ${fmtNum(t, 6)} s · toplam ${fmtNum(total, 6)} s${revsInfoText(res, total)} · ${res.samples.t.length} örnek`;
+  $('timeLabel').textContent = `${fmtTime(t)} / ${fmtTime(range.t1)}`;
+  $('timelineInfo').textContent = timelineInfoText(res, t, range);
   updateRotationHud();
   updateMetricCards();
 }
@@ -814,6 +911,7 @@ function frameLoop(ts) {
   if (state.result) {
     if (state.playing) {
       const T = state.result.samples.t[state.result.samples.t.length - 1];
+      const range = activeRange();
       const sp = $('speedSelect').value;
       let rate;
       if (sp === 'period') rate = (state.result.initial_elements.period || T) / 8;
@@ -822,9 +920,11 @@ function frameLoop(ts) {
         rate = rp / 8; // bir tam görsel dönüş 8 saniyede
       } else rate = Number(sp);
       state.currentTime += dt * rate;
-      if (state.currentTime >= T) {
-        if ($('loopCheck').checked) state.currentTime = state.currentTime % T;
-        else { state.currentTime = T; state.playing = false; $('btnPlay').textContent = '▶'; }
+      if (state.currentTime >= range.t1) {
+        if ($('loopCheck').checked) {
+          const span = Math.max(1e-9, range.t1 - range.t0);
+          state.currentTime = range.t0 + ((state.currentTime - range.t1) % span);
+        } else { state.currentTime = range.t1; state.playing = false; $('btnPlay').textContent = '▶'; }
       }
     }
     refreshAtCurrentTime(dt);
@@ -836,8 +936,8 @@ function frameLoop(ts) {
 }
 function togglePlay() {
   if (!state.result) return;
-  const T = state.result.samples.t[state.result.samples.t.length - 1];
-  if (!state.playing && state.currentTime >= T - 1e-9) state.currentTime = 0;
+  const range = activeRange();
+  if (!state.playing && state.currentTime >= range.t1 - 1e-9) state.currentTime = range.t0;
   state.playing = !state.playing;
   $('btnPlay').textContent = state.playing ? '❚❚' : '▶';
 }
@@ -1188,6 +1288,24 @@ function init() {
     if (Number.isFinite(v) && v > 0) $('revolutionsQuick').value = String(v);
   });
 
+  // ---- görüntü aralığı: Göster [ilk] – [son] tur + Tümü
+  let rangeTimer = null;
+  const onRangeEdit = () => {
+    if (!state.result) return;
+    state.rangeCustom = true;
+    clearTimeout(rangeTimer);
+    // art arda değişimlerde tek uygulama + tek keyed bildirim
+    rangeTimer = setTimeout(() => applyRangeChange(), 130);
+  };
+  $('revFrom').addEventListener('change', onRangeEdit);
+  $('revTo').addEventListener('change', onRangeEdit);
+  $('btnRevAll').addEventListener('click', () => {
+    if (!state.result) return;
+    state.rangeCustom = false;
+    clearTimeout(rangeTimer);
+    applyRangeChange();
+  });
+
   // ---- kamera / katmanlar
   $('cameraMode').addEventListener('change', (e) => { state.cameraMode = e.target.value; state.viewer.setCameraMode(state.cameraMode); store.set('orbitcad.cameraMode', state.cameraMode); });
   $('btnFitView').addEventListener('click', () => { state.viewer.fitView(false); toast('Kamera yörüngeye sığdırıldı.', '', 1400, 'cam'); });
@@ -1225,8 +1343,8 @@ function init() {
     if (e.key === 'Escape' && state.dragMode) { setDragMode(false); return; }
     if (editable && !(e.ctrlKey || e.metaKey)) return;
     if (e.key === ' ' && !editable) { e.preventDefault(); togglePlay(); }
-    else if (e.key === 'ArrowRight' && state.result) { const step = (e.shiftKey ? 10 : 1) * (state.result.samples.t[state.result.samples.t.length - 1] / 500); state.currentTime = Math.min(state.result.samples.t[state.result.samples.t.length - 1], state.currentTime + step); state.playing = false; $('btnPlay').textContent = '▶'; }
-    else if (e.key === 'ArrowLeft' && state.result) { const step = (e.shiftKey ? 10 : 1) * (state.result.samples.t[state.result.samples.t.length - 1] / 500); state.currentTime = Math.max(0, state.currentTime - step); state.playing = false; $('btnPlay').textContent = '▶'; }
+    else if (e.key === 'ArrowRight' && state.result) { const rg = activeRange(); const step = (e.shiftKey ? 10 : 1) * ((rg.t1 - rg.t0) / 500); state.currentTime = Math.min(rg.t1, state.currentTime + step); state.playing = false; $('btnPlay').textContent = '▶'; }
+    else if (e.key === 'ArrowLeft' && state.result) { const rg = activeRange(); const step = (e.shiftKey ? 10 : 1) * ((rg.t1 - rg.t0) / 500); state.currentTime = Math.max(rg.t0, state.currentTime - step); state.playing = false; $('btnPlay').textContent = '▶'; }
     else if (['1', '2', '3', '4'].includes(e.key)) {
       const modes = { '1': 'auto', '2': 'fixed', '3': 'follow', '4': 'free' };
       $('cameraMode').value = modes[e.key]; $('cameraMode').dispatchEvent(new Event('change'));

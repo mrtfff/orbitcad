@@ -211,11 +211,11 @@
           <div class="row2">
             <div class="field"><label for="maxStepS">max_step (s, boş=sınırsız)</label><input id="maxStepS" type="number" step="any" placeholder="∞"></div>
             <div class="field"><label for="rk4DtS">RK4 dt (s, boş=otomatik)</label><input id="rk4DtS" type="number" step="any" placeholder="otomatik"></div>
-            <div class="field"><label for="nSamples">Örnek sayısı</label><input id="nSamples" type="number" step="1" min="50" max="6000" value="1200"></div>
+            <div class="field"><label for="nSamples">Örnek sayısı <span class="label-note">(tur başına ≥100’e otomatik çıkar)</span></label><input id="nSamples" type="number" step="1" min="50" max="12000" value="1200"></div>
             <div class="field"><label for="maxBounces">Azami sekme</label><input id="maxBounces" type="number" step="1" min="1" value="50"></div>
           </div>
         </details>
-        <p class="hint">Otomatik süre = tur sayısı × yörünge periyodu; tüm turlar hesaplanır ve sahneye çizilir. Zaman çubuğundaki <b>Tur</b> kutusu da aynı değeri anında değiştirir. Sabit süre girilirse tur sayısı yok sayılır. Oynatırken mavi iz topun geçtiği yolu, turuncu tüp ise hesaplanan tüm yörüngeyi gösterir.</p>
+        <p class="hint">Otomatik süre = tur sayısı × yörünge periyodu; tüm turlar hesaplanır. Zaman çubuğundaki <b>Tur</b> kutusu aynı değeri anında değiştirir; yanındaki <b>Göster [ilk]–[son]</b> alanları görüntüde ve oynatmada yalnızca o tur aralığını gösterir (<b>Tümü</b> = hepsi). Örn. Tur 100 iken 10–20 yaz: sadece 10.–20. turlar çizilir ve oynatılır; 20–30 yaz: 20.–30. turlar. Sabit süre girilirse tur sayısı yok sayılır. Oynatırken mavi iz topun geçtiği yolu, turuncu tüp ise görüntülenen tur aralığını gösterir.</p>
       </section>
     </div>
     <div class="runbar">
@@ -258,6 +258,12 @@
         <span class="timeline-info" id="timelineInfo">—</span>
         <div class="timeline-controls">
           <label class="speed-label rev-label" title="Kaç yörünge turu hesaplanacak? Değiştirince otomatik süre = tur × periyot ile yeniden hesaplanır; tüm turlar çizilir (sabit süre alanı temizlenir).">Tur <input id="revolutionsQuick" type="number" min="0.25" max="100" step="0.25" value="3" aria-label="Hesaplanacak tur sayısı"></label>
+          <span class="rev-range" title="Görüntüde ve oynatmada hangi turlar görünsün? İlk ve son tur numarasını yaz (dahil). Örn. Tur 100 iken 10–20: yalnızca 10.–20. turlar çizilir ve oynatılır; Tümü: hepsi.">
+            <label class="speed-label">Göster <input id="revFrom" type="number" min="1" max="100" step="1" value="1" aria-label="İlk görünen tur"></label>
+            <span class="range-dash">–</span>
+            <label class="speed-label"><input id="revTo" type="number" min="1" max="100" step="1" value="1" aria-label="Son görünen tur"></label>
+            <button type="button" class="btn btn-ghost btn-mini" id="btnRevAll" title="Tüm turları göster (1–N)">Tümü</button>
+          </span>
           <label class="speed-label">Hız <select id="speedSelect">
             <option value="1">1×</option><option value="10">10×</option><option value="100">100×</option>
             <option value="1000">1000×</option><option value="period">Tur / 8 sn</option>
@@ -339,6 +345,7 @@
     <p><strong>Nesne:</strong> Hazır spor topu veya malzeme (ahşap, çelik, taş, osmiyum…) şablonları; yarıçap değişince malzeme yoğunluğundan kütle hesaplanır. Kütle, ağırlık ve yoğunluk anında gösterilir.</p>
     <p><strong>Dönüş:</strong> Dönen gezegen modellerinde yüzey (kıtalar, kraterler, bantlar), başlangıç halkası ve yer izi fiziksel ω·t açısıyla birlikte döner; HUD'daki "açı" anlık dönüş açısıdır. Dönüşü net görmek için oynatma hızını <em>Dönme / 8 sn</em> yapın.</p>
     <p><strong>Tur sayısı:</strong> Zaman çubuğundaki <em>Tur</em> kutusu (veya Çözüm → Tur sayısı) kaç yörünge turunun hesaplanacağını belirler; otomatik süre = tur × periyot. Hesaplanan tüm turlar turuncu tüple çizilir (J2'de presesyon rozeti), mavi iz ise topun o ana kadar geçtiği yoldur.</p>
+    <p><strong>Görüntü aralığı:</strong> Zaman çubuğundaki <em>Göster [ilk] – [son]</em> alanları, hesaplanan turlar içinden hangi aralığın çizilip oynatılacağını seçer (örn. Tur 100 iken 10–20 veya 20–30). Zaman çubuğu ve oynatma yalnızca o pencere içinde çalışır; <em>Tümü</em> düğmesi 1.–N. turların hepsini gösterir. Simülasyon her durumda tüm turları hesaplar; aralık yalnızca görünümü süzgeçler.</p>
     <p><strong>Doğrulama:</strong> Sağ üstteki "Doğrulama" sayfasında 16 kontrol canlı çalışır; Python aracındaki 19 kontrol ve 26 pytest ile aynı fizik çekirdeği hedeflenir.</p>
   </div>
 </dialog>

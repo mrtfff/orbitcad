@@ -50,6 +50,7 @@ export function normalizeSimConfig(raw) {
   if (cfg.friction < 0) throw new Error('friction negatif olamaz');
   if (!(cfg.revolutions > 0)) throw new Error('revolutions pozitif olmalı');
   if (cfg.n_samples < 10) cfg.n_samples = 10;
+  if (cfg.n_samples > 12000) cfg.n_samples = 12000;
   return cfg;
 }
 
@@ -547,7 +548,7 @@ function runNumeric(cfg, mode) {
     const st = res.stepsT, sy = res.stepsY;
     const durSeg = st.length > 1 ? st[st.length - 1] - st[0] : 0;
     if (durSeg > 0) {
-      const nSeg = Math.max(8, Math.min(6000, Math.round(cfg.n_samples * durSeg / Math.max(tEnd, durSeg))));
+      const nSeg = Math.max(8, Math.min(12000, Math.round(cfg.n_samples * durSeg / Math.max(tEnd, durSeg))));
       const sm = resampleSegment(st, sy, rhs, nSeg);
       if (firstChunk) { for (let i = 0; i < sm.t.length; i++) { tList.push(sm.t[i]); yList.push(sm.y[i]); } firstChunk = false; }
       else { for (let i = 1; i < sm.t.length; i++) { tList.push(sm.t[i]); yList.push(sm.y[i]); } }

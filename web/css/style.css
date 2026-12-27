@@ -418,3 +418,19 @@ body[data-page="doc"] { min-height: 100vh; overflow-y: auto; background: radial-
   .timeline-controls { gap: 6px; }
   .speed-label input[type="number"] { width: 52px !important; }
 }
+
+/* Görüntü aralığı: Göster [ilk]–[son] + Tümü */
+.rev-range { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rev-range .speed-label { gap: 4px; }
+.rev-range input[type="number"] { width: 46px !important; padding: 3px 4px !important; }
+.rev-range .range-dash { color: var(--muted); font-size: 12px; }
+.rev-range .btn-mini { padding: 3px 7px; font-size: 10.5px; }
+.rev-range input:disabled, .rev-range button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Çok dar ekran: zaman çubuğu bilgi satırını gizleyip kontrolleri sıkıştır (zaman etiketi üstte kalır) */
+@media (max-width: 560px) {
+  .timeline-sub .timeline-info { display: none; }
+  .timeline-sub { justify-content: flex-end; }
+  .timeline-controls { justify-content: flex-end; }
+  .time-label { min-width: 84px; }
+}
