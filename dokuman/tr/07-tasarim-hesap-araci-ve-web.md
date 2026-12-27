@@ -141,7 +141,7 @@ Gezegen bloğu alternatifleri:
 
 > **Durum:** Bu bölümdeki tasarım `web/` altında uygulandı: saf JS ES modülleri (çekirdek `web/js/`), Three.js 0.188 3B viewport, yerel KaTeX 0.16 formül sayfası, 2B teknik çizim sayfası (SVG + PNG + DXF R12), tarayıcı içi doğrulama (16 kontrol). Tamamı çevrimdışı çalışır (vendor dosyaları `web/vendor/`).
 > Çalıştırma: `cd web && python3 -m http.server 8080` → `http://127.0.0.1:8080/`. Sayfalar: `index.html` (3B), `teknik.html`, `formuller.html`, `dogrulama.html`.
-> Test: `cd web && node --test tests/core.test.mjs` (14 test) ve `python3 tests/e2e_web.py` (Playwright, 160 kontrol, gerçek tarayıcı). DOP853 yerine adaptif Dormand–Prince RK45 + RK4 + analitik Kepler karşılaştırması uygulandı; ayrıntılar `web/README.md`.
+> Test: `cd web && node --test tests/core.test.mjs` (14 test) ve `python3 tests/e2e_web.py` (Playwright, 161 kontrol, gerçek tarayıcı). DOP853 yerine adaptif Dormand–Prince RK45 + RK4 + analitik Kepler karşılaştırması uygulandı; ayrıntılar `web/README.md`.
 
 ### 7.5.1 Sayfalar
 
@@ -210,7 +210,7 @@ Kullanıcı notu (2026-12-27): "gerçek anlamda bir çeşit CAD yazılımı gere
 | Web/CAD: JS çekirdek portu (RK45/RK4/Kepler, olaylar, tanılama) + 3B Three.js viewport | Tamam (`web/js/`, `web/index.html`) |
 | Web/CAD: gezegen/nesne/itki/sekme formları, sürükle-bırak fırlatma, kamera, katmanlar, göstergeler, localStorage, JSON/PNG/GLB | Tamam (`web/js/app3d.js`, `viewer3d.js`) |
 | Web/CAD: 2B teknik çizim sayfası (katmanlar, SVG/PNG/DXF) + formül (KaTeX) + doğrulama sayfaları | Tamam (`teknik.html`, `formuller.html`, `dogrulama.html`) |
-| Web/CAD testleri: Node birim (14) + Playwright E2E (160 kontrol) | Tamam (`web/tests/`) |
+| Web/CAD testleri: Node birim (14) + Playwright E2E (161 kontrol) | Tamam (`web/tests/`) |
 | Web/CAD ek CAD yetenekleri: STEP/STL/3MF dışa aktarım, ölçüm araçları, gelişmiş ölçülendirme, PDF | Sıradaki |
 | Python CAD dışa aktarımı: STEP/STL/3MF + gelişmiş ölçülü teknik resim | Sıradaki |
 | Kullanıcı testi, erişilebilirlik, performans | Sonraki |

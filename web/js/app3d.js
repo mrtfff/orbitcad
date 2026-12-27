@@ -845,14 +845,35 @@ function togglePlay() {
 // ---------------------------------------------------------------------------
 // Toast & dialog
 // ---------------------------------------------------------------------------
-let toastTimer = null;
-function toast(msg, type = '', ms = 3200) {
+const MAX_TOASTS = 3;
+/**
+ * Bildirim göster. key verilirse aynı anahtarlı mevcut bildirim güncellenir (yenisi eklenmez);
+ * ekranda en fazla MAX_TOASTS bildirim kalır, en eskiler kaldırılır. Böylece art arda
+ * değişikliklerde (ör. tur sayısını spinner ile artırma) bildirimler ekranı kaplamaz.
+ */
+function toast(msg, type = '', ms = 3200, key = null) {
   const wrap = $('toastWrap');
-  const el = document.createElement('div');
+  const arm = (el, ttl) => {
+    clearTimeout(el._timer);
+    el.style.opacity = '1'; el.style.transition = '';
+    el._timer = setTimeout(() => {
+      el.style.opacity = '0'; el.style.transition = 'opacity .3s';
+      el._timer = setTimeout(() => el.remove(), 320);
+    }, ttl);
+  };
+  let el = null;
+  if (key) {
+    el = wrap.querySelector(`.toast[data-key="${key}"]`);
+    if (!el) { el = document.createElement('div'); el.dataset.key = key; }
+  } else {
+    el = document.createElement('div');
+  }
   el.className = 'toast ' + type;
   el.textContent = msg;
-  wrap.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 320); }, ms);
+  wrap.appendChild(el); // güncellenen bildirim en sona (yaş sırası)
+  arm(el, ms);
+  while (wrap.children.length > MAX_TOASTS) wrap.firstElementChild.remove();
+  return el;
 }
 
 // ---------------------------------------------------------------------------
@@ -997,7 +1018,7 @@ function setQuickSpeed(kind) {
   $('speedFrame').value = 'inertial';
   $('launchElev').value = '0';
   const names = { vc: 'Dairesel hız', vesc: 'Kaçış hızı', vmin: 'Sıyıran yörünge minimum hızı' };
-  toast(`${names[kind]}: ${fmtSpeed(v)} (inertial, yatay; ${p.isOblate ? 'ortalama R ile yaklaşık' : 'küresel'}).`, '', 3800);
+  toast(`${names[kind]}: ${fmtSpeed(v)} (inertial, yatay; ${p.isOblate ? 'ortalama R ile yaklaşık' : 'küresel'}).`, '', 3800, 'speed');
 }
 
 // ---------------------------------------------------------------------------
@@ -1026,7 +1047,7 @@ function init() {
     else if (v.startsWith('saved:')) { const idx = Number(v.slice(6)); const desc = state.savedPlanets[idx]; if (!desc) return; planet = buildPlanet(desc); }
     if (!planet) return;
     loadPlanetIntoForm(planet, val, { useJ2: planet.isOblate });
-    toast(`Gezegen yüklendi: ${planet.name}`, '', 1600);
+    toast(`Gezegen yüklendi: ${planet.name}`, '', 1600, 'planet');
     runFromUI();
   });
   for (const id of ['rotationMode', 'rotationPeriodH', 'flattening', 'j2', 'soiKm', 'atmoRho0', 'atmoH', 'atmoTop', 'omegaRadS']) {
@@ -1140,6 +1161,7 @@ function init() {
 
   // ---- zaman çubuğundaki hızlı "Tur sayısı" (kaç yörünge hesaplanacak)
   $('revolutionsQuick').value = $('revolutions').value;
+  let revTimer = null;
   $('revolutionsQuick').addEventListener('change', () => {
     let v = Number($('revolutionsQuick').value);
     if (!Number.isFinite(v) || !(v > 0)) { v = 3; }
@@ -1148,14 +1170,18 @@ function init() {
     $('revolutionsQuick').value = String(v);
     $('revolutions').value = String(v);
     if ($('durationS').value.trim() !== '') $('durationS').value = ''; // sabit süre tur sayısını ezer; temizle
-    runFromUI();
-    if (state.result) {
+    clearTimeout(revTimer);
+    // Art arda değişimlerde (spinner'a basılı tutma / hızlı yazma) tek hesaplama ve
+    // tek, yerinde güncellenen bildirim yapılır; ekran bildirimle dolmaz.
+    revTimer = setTimeout(() => {
+      runFromUI();
+      if (!state.result) return;
       const per = state.result.initial_elements.period;
-      if (per > 0) toast(`Tur sayısı ${fmtNum(v, 4)} → toplam süre ${fmtTime(per * v)}; ${fmtNum(v, 4)} turun tamamı hesaplandı ve çizildi.`, 'success', 2600);
-      else toast('Yörünge bağlı değil (kaçış/çarpma): tur sayısı uygulanmaz; süre otomatik belirlenir.', '', 3200);
+      if (per > 0) toast(`Tur sayısı ${fmtNum(v, 4)} → toplam süre ${fmtTime(per * v)}; ${fmtNum(v, 4)} turun tamamı hesaplandı ve çizildi.`, 'success', 2400, 'revs');
+      else toast('Yörünge bağlı değil (kaçış/çarpma): tur sayısı uygulanmaz; süre otomatik belirlenir.', '', 2800, 'revs');
       // yörünge katmanı kapalıysa kullanıcı sonucu görebilsin diye aç
       if (!state.layers.orbit) { state.layers.orbit = true; $('layerOrbit').checked = true; state.viewer.setLayers(state.layers); store.set('orbitcad.layers.v1', state.layers); }
-    }
+    }, 120);
   });
   $('revolutions').addEventListener('change', () => {
     const v = Number($('revolutions').value);
@@ -1164,7 +1190,7 @@ function init() {
 
   // ---- kamera / katmanlar
   $('cameraMode').addEventListener('change', (e) => { state.cameraMode = e.target.value; state.viewer.setCameraMode(state.cameraMode); store.set('orbitcad.cameraMode', state.cameraMode); });
-  $('btnFitView').addEventListener('click', () => { state.viewer.fitView(false); toast('Kamera yörüngeye sığdırıldı.', '', 1400); });
+  $('btnFitView').addEventListener('click', () => { state.viewer.fitView(false); toast('Kamera yörüngeye sığdırıldı.', '', 1400, 'cam'); });
   for (const k of Object.keys(state.layers)) {
     const el = $(LAYER_IDS[k]);
     if (!el) continue;

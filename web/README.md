@@ -84,7 +84,7 @@ npm test                                # aynısı (tests/*.test.mjs)
 # Playwright uçtan uca (gerçek Chromium; WebGL için swiftshader):
 #   pip install playwright && python3 -m playwright install chromium
 # Sunucu ayrı terminalde: cd web && python3 -m http.server 8080
-python3 tests/e2e_web.py               # 160 kontrol: index, teknik, formüller, doğrulama, mobil
+python3 tests/e2e_web.py               # 161 kontrol: index, teknik, formüller, doğrulama, mobil
 ORBITCAD_BASE=http://127.0.0.1:8765/ python3 tests/e2e_web.py
 ```
 
@@ -129,7 +129,7 @@ web/
 ├── vendor/three/           # three.module.js, three.core.js, addons (OrbitControls, GLTFExporter) — 0.188.0
 ├── vendor/katex/           # katex.min.js/css + fontlar — 0.16.22
 ├── tests/core.test.mjs     # Node testleri (14)
-├── tests/e2e_web.py        # Playwright uçtan uca (160 kontrol)
+├── tests/e2e_web.py        # Playwright uçtan uca (161 kontrol)
 ├── gen_data.py             # Python preset/formül kayıtlarından JS verisi üretir
 └── package.json            # "type": "module"; npm test / npm run serve
 ```

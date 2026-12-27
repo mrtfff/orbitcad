@@ -420,6 +420,15 @@ def main():
         page.fill('#revolutionsQuick', '1'); page.dispatch_event('#revolutionsQuick', 'change'); page.wait_for_timeout(850)
         rv1 = page.evaluate("() => ({T: window.__orbitcad.result.samples.t.at(-1), per: window.__orbitcad.result.initial_elements.period, closed: window.__orbitcad.viewer.orbitClosed, pts: window.__orbitcad.viewer.orbitPointCount, ratio: window.__orbitcad.result.samples.t.at(-1)/window.__orbitcad.result.initial_elements.period})")
         chk('1 tur: tek kapalı yörünge tüpü (closed)', abs(rv1['ratio'] - 1) < 1e-6 and rv1['closed'] is True and rv1['pts'] > 900, rv1)
+        # art arda tur değişimi: bildirimler yığılmaz (tek, yerinde güncellenen bildirim), son değer uygulanır
+        set_select(page, '#scenarioSelect', '02-dunya-yatay-firlatma-eliptik'); page.wait_for_timeout(700)
+        for vv in ['3', '4', '5', '6', '7', '9', '8']:
+            page.fill('#revolutionsQuick', vv); page.dispatch_event('#revolutionsQuick', 'change')
+        page.wait_for_timeout(1100)
+        rapid = page.evaluate("() => { const s=window.__orbitcad; const wrap=document.getElementById('toastWrap'); const rt=[...wrap.querySelectorAll('.toast[data-key=\"revs\"]')]; return {toasts: wrap.querySelectorAll('.toast').length, revCount: rt.length, revText: rt[0]?.textContent||'', T: s.result.samples.t.at(-1), per: s.result.initial_elements.period, rev: document.getElementById('revolutions').value, revq: document.getElementById('revolutionsQuick').value, wrapH: wrap.getBoundingClientRect().height, vh: window.innerHeight}; }")
+        chk('art arda tur değişimi: tek bildirim (ekranı kaplamıyor) ve son değer (8 tur) uygulandı', rapid['revCount'] == 1 and rapid['toasts'] <= 3 and abs(rapid['T'] / rapid['per'] - 8) < 1e-6 and rapid['rev'] == '8' and rapid['revq'] == '8' and 'Tur sayısı 8' in rapid['revText'] and rapid['wrapH'] < rapid['vh'] * 0.25, rapid)
+        page.screenshot(path=SHOT + '/3d_rapid_revs.png')
+        page.locator('#revolutionsQuick').blur(); page.wait_for_timeout(350)
         set_input(page, '#revolutions', '2', 'change'); page.wait_for_timeout(120)
         sync = page.evaluate("() => document.getElementById('revolutionsQuick').value")
         chk('Çözüm → Tur sayısı ile zaman çubuğu Tur kutusu senkron', sync == '2', sync)
