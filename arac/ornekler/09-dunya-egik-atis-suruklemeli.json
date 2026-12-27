@@ -1,0 +1,24 @@
+{
+  "planet": {
+    "preset": "earth",
+    "rotation_mode": "static"
+  },
+  "launch": {
+    "altitude": 1000.0,
+    "latitude_deg": 0.0,
+    "azimuth_deg": 90.0,
+    "elevation_deg": 45.0,
+    "speed": 2500.0,
+    "speed_frame": "inertial"
+  },
+  "object": {
+    "name": "top",
+    "mass": 0.43,
+    "radius": 0.11,
+    "drag_coefficient": 0.47
+  },
+  "atmosphere_enabled": true,
+  "duration_s": 600.0,
+  "method": "dop853",
+  "n_samples": 3000
+}

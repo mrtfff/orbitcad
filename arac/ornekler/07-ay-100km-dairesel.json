@@ -1,0 +1,25 @@
+{
+  "planet": {
+    "preset": "moon",
+    "atmosphere": {
+      "enabled": false
+    }
+  },
+  "launch": {
+    "altitude": 100000.0,
+    "latitude_deg": 0.0,
+    "azimuth_deg": 0.0,
+    "elevation_deg": 0.0,
+    "speed": 1633.082766719541,
+    "speed_frame": "inertial"
+  },
+  "object": {
+    "name": "nokta test nesnesi",
+    "mass": 1.0,
+    "radius": 0.0
+  },
+  "atmosphere_enabled": false,
+  "revolutions": 2,
+  "method": "all",
+  "n_samples": 1200
+}

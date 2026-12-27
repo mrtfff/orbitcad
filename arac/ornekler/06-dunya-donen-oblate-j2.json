@@ -1,0 +1,23 @@
+{
+  "planet": {
+    "preset": "earth"
+  },
+  "launch": {
+    "altitude": 400000.0,
+    "latitude_deg": 0.0,
+    "azimuth_deg": 38.4,
+    "elevation_deg": 0.0,
+    "speed": 7668.558622802674,
+    "speed_frame": "inertial"
+  },
+  "object": {
+    "name": "nokta test nesnesi",
+    "mass": 1.0,
+    "radius": 0.0
+  },
+  "use_j2": true,
+  "atmosphere_enabled": false,
+  "revolutions": 10,
+  "method": "dop853",
+  "n_samples": 4000
+}

@@ -1,0 +1,33 @@
+{
+  "planet": {
+    "preset": "earth",
+    "rotation_mode": "static",
+    "atmosphere": {
+      "enabled": false
+    }
+  },
+  "launch": {
+    "altitude": 400000.0,
+    "latitude_deg": 0.0,
+    "azimuth_deg": 0.0,
+    "elevation_deg": 0.0,
+    "speed": 7672.598648385013,
+    "speed_frame": "inertial"
+  },
+  "object": {
+    "name": "roket (kuru kütle)",
+    "mass": 1.0,
+    "radius": 0.0
+  },
+  "thrust": {
+    "mode": "constant",
+    "thrust_N": 10.0,
+    "isp_s": 300.0,
+    "propellant_mass_kg": 1.0,
+    "direction": "prograde"
+  },
+  "atmosphere_enabled": false,
+  "duration_s": 600.0,
+  "method": "dop853",
+  "n_samples": 3000
+}

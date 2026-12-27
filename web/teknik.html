@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrbitCAD — Teknik Çizim (2B CAD)</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="doc">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="6" fill="#51d6ff"/><ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="#ff8a4c" stroke-width="1.8" transform="rotate(-24 16 16)"/><circle cx="27.2" cy="10.6" r="2.2" fill="#ffd166"/></svg>
+    </div>
+    <div><div class="brand-title">OrbitCAD</div><div class="brand-sub">gezegen yörüngesi · teknik tasarım</div></div>
+  </div>
+  <nav class="nav" aria-label="Sayfalar">
+    <a href="index.html">3B Simülasyon</a>
+    <a href="teknik.html" class="active">Teknik Çizim</a>
+    <a href="formuller.html">Formüller</a>
+    <a href="dogrulama.html">Doğrulama</a>
+  </nav>
+  <div class="top-actions">
+    <span class="badge badge-soft">2B CAD · SVG / PNG / DXF</span>
+    <a class="btn btn-ghost" href="index.html">← 3B sayfaya dön</a>
+  </div>
+</header>
+
+<main class="doc-wrap">
+  <div class="doc-header">
+    <div>
+      <h1>Teknik Çizim — yörünge düzlemi izdüşümü</h1>
+      <p>3B sayfasındaki son hesaplamadan (veya hazır bir senaryodan) ölçekli 2B teknik resim üretir:
+        ızgara, gezegen (oblate ise elips), yörünge, başlangıç/bitiş/çarpışma/SOI işaretleri, periapsis–apoapsis
+        ölçü çizgisi, ölçek çubuğu ve antet bloğu. Katmanlar açılıp kapatılabilir; SVG, PNG ve DXF R12 olarak indirilebilir.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 14px;">
+    <div class="toolbar" style="margin-bottom: 0;">
+      <div class="field">
+        <label for="teknikSource">Çizim kaynağı</label>
+        <select id="teknikSource">
+          <option value="current">3B sayfasındaki son hesaplama (tarayıcıda kayıtlı)</option>
+          <option value="examples">Hazır senaryo örnekleri</option>
+        </select>
+      </div>
+      <div class="field" id="examplesField">
+        <label for="teknikExample">Senaryo</label>
+        <select id="teknikExample"></select>
+      </div>
+      <div class="field" style="align-self: flex-end;">
+        <button class="btn btn-primary" id="btnTeknikRun" type="button">⟳ Hesapla ve Çiz</button>
+      </div>
+      <div class="btn-group" style="align-self: flex-end;" role="group" aria-label="Dışa aktarım">
+        <button type="button" id="btnDlSvg" title="Vektör SVG indir">SVG indir</button>
+        <button type="button" id="btnDlPng" title="1600×1052 PNG indir">PNG indir</button>
+        <button type="button" id="btnDlDxf" title="AutoCAD R12 DXF indir">DXF indir</button>
+        <button type="button" id="btnPrint" title="Yazdır">Yazdır</button>
+      </div>
+    </div>
+    <p class="hint" id="teknikStatus" style="margin-top: 10px;">Yükleniyor…</p>
+  </div>
+
+  <div class="teknik-layout">
+    <section class="svg-panel" id="svgPanel" aria-label="Teknik çizim">
+      <div id="svgHost"><div class="empty" style="color:#555;">Çizim hazırlanıyor…</div></div>
+    </section>
+
+    <aside class="teknik-side">
+      <div class="card">
+        <h3>Katmanlar</h3>
+        <div class="layer-list">
+          <label class="check"><input type="checkbox" id="layerTGrid" checked> Izgara ve eksenler</label>
+          <label class="check"><input type="checkbox" id="layerTPlanet" checked> Gezegen gövdesi</label>
+          <label class="check"><input type="checkbox" id="layerTOrbit" checked> Yörünge izi</label>
+          <label class="check"><input type="checkbox" id="layerTMarkers" checked> Başlangıç / bitiş / olay işaretleri</label>
+          <label class="check"><input type="checkbox" id="layerTLabels" checked> Etiketler</label>
+          <label class="check"><input type="checkbox" id="layerTDims" checked> Ölçü ve ölçek çubuğu</label>
+          <label class="check"><input type="checkbox" id="layerTTitle" checked> Antet bloğu</label>
+        </div>
+        <p class="hint">Gizlenen katmanlar ekranda ve PNG çıktısında görünmez; SVG/DXF indirmeleri tüm katmanları içerir.</p>
+      </div>
+      <div class="card">
+        <h3>Çizim bilgisi</h3>
+        <div class="badge-row" id="teknikBadges"></div>
+        <div class="kv-list" id="teknikInfo"></div>
+      </div>
+      <div class="card">
+        <h3>DXF katmanları</h3>
+        <div class="kv-list" id="teknikDxfInfo"></div>
+        <p class="hint">DXF R12 (AC1009), metre birimi, ASCII metin. FreeCAD / LibreCAD / AutoCAD ile açılabilir.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script type="module" src="js/drawing2d.js"></script>
+</body>
+</html>

@@ -1,0 +1,1145 @@
+{
+  "count": 114,
+  "formulas": [
+    {
+      "id": "G01",
+      "category": "01-gravitasyon",
+      "name_tr": "Newton'un evrensel çekim yasası (vektörel)",
+      "name_en": "Newton's law of universal gravitation (vector)",
+      "latex": "\\vec F_{12} = -G\\,\\frac{m_1 m_2}{|\\vec r_2-\\vec r_1|^3}(\\vec r_2-\\vec r_1), \\qquad \\vec a_1 = -G\\,\\frac{m_2}{|\\vec r_2-\\vec r_1|^3}(\\vec r_2-\\vec r_1)",
+      "variables": "G = 6.67430e-11 m³ kg⁻¹ s⁻² (CODATA 2022); m1, m2 [kg]; r [m]",
+      "assumptions": "Nokta kütleler; vakum; anlık etki (Newton limiti).",
+      "code": "planet.Planet.gravity_accel"
+    },
+    {
+      "id": "G02",
+      "category": "01-gravitasyon",
+      "name_tr": "Küresel kütlenin dışındaki çekim",
+      "name_en": "Field outside a spherically symmetric mass",
+      "latex": "\\vec g(\\vec r) = -\\frac{G M}{r^2}\\,\\hat r = -\\frac{\\mu}{r^2}\\hat r, \\qquad \\Phi(r)=-\\frac{\\mu}{r}",
+      "variables": "μ = GM [m³/s²]; r ≥ R; Φ sonsuzda 0",
+      "assumptions": "Küresel simetrik yoğunluk; kabuk teoremi.",
+      "code": "planet.Planet.gravity_accel, potential"
+    },
+    {
+      "id": "G03",
+      "category": "01-gravitasyon",
+      "name_tr": "Kabuk teoremi — küre içi",
+      "name_en": "Shell theorem — inside a sphere",
+      "latex": "g(r) = -\\frac{G\\,m(r)}{r^2}\\hat r,\\qquad m(r)=4\\pi\\int_0^r \\rho(r')\\,r'^2\\,dr';\\qquad \\rho=\\text{sabit}\\Rightarrow g(r)=-\\frac{4}{3}\\pi G\\rho\\,r",
+      "variables": "r < R; m(r) içte kalan kütle; düzgün yoğunlukta ρ sabit",
+      "assumptions": "Küresel simetrik yoğunluk dağılımı; dış kabukların içte alanı sıfır.",
+      "code": "—"
+    },
+    {
+      "id": "G04",
+      "category": "01-gravitasyon",
+      "name_tr": "Düzgün küre içi potansiyel",
+      "name_en": "Potential inside a uniform sphere",
+      "latex": "\\Phi(r) = -\\frac{GM}{2R^3}\\left(3R^2-r^2\\right)\\quad (r\\le R), \\qquad \\Phi(R)=-\\frac{GM}{R}",
+      "variables": "R [m]; r ≤ R; potansiyel R'de sürekli",
+      "assumptions": "Düzgün yoğunluk; sonsuzda Φ=0 referansıyla.",
+      "code": "—"
+    },
+    {
+      "id": "G05",
+      "category": "01-gravitasyon",
+      "name_tr": "Yüzey çekimi",
+      "name_en": "Surface gravitational acceleration",
+      "latex": "g=\\frac{GM}{R^2}=\\frac{4}{3}\\pi G\\rho R",
+      "variables": "g [m/s²]; R [m]; ρ [kg/m³]",
+      "assumptions": "Küresel gezegen; R hacim ortalaması; merkezkaç yok (gravitasyonel g).",
+      "code": "planet.Planet.g"
+    },
+    {
+      "id": "G06",
+      "category": "01-gravitasyon",
+      "name_tr": "Ortalama yoğunluk",
+      "name_en": "Mean density",
+      "latex": "\\rho=\\frac{M}{\\frac{4}{3}\\pi R^3}",
+      "variables": "ρ [kg/m³]; M [kg]; R [m]",
+      "assumptions": "Küresel hacim; ortalama yoğunluk.",
+      "code": "planet.Planet.density"
+    },
+    {
+      "id": "G07",
+      "category": "01-gravitasyon",
+      "name_tr": "Dairesel hız",
+      "name_en": "Circular orbital speed",
+      "latex": "v_c(r)=\\sqrt{\\frac{\\mu}{r}}=\\sqrt{\\frac{GM}{r}}",
+      "variables": "r ≥ R; μ = GM",
+      "assumptions": "Dairesel yörünge; iki-cisim; sadece merkezî kütle çekimi.",
+      "code": "constants.circular_speed_point"
+    },
+    {
+      "id": "G08",
+      "category": "01-gravitasyon",
+      "name_tr": "Kaçış hızı (noktasal)",
+      "name_en": "Escape speed (point mass)",
+      "latex": "v_{\\rm esc}(r)=\\sqrt{\\frac{2\\mu}{r}}=\\sqrt{\\frac{2GM}{r}}; \\qquad v_{\\rm esc}(R)=\\sqrt{2gR}",
+      "variables": "r ≥ R; enerji kriteri ε ≥ 0",
+      "assumptions": "İki-cisim; vakum; dönme yok; yüzeyde R (küre).",
+      "code": "planet.Planet.escape_speed"
+    },
+    {
+      "id": "G09",
+      "category": "01-gravitasyon",
+      "name_tr": "Kütleçekim bağlanma enerjisi",
+      "name_en": "Gravitational binding energy",
+      "latex": "U=-\\frac{3GM^2}{5R}, \\qquad |U|=\\frac{3}{5}\\frac{GM^2}{R}",
+      "variables": "U [J]; düzgün yoğunluklu küre",
+      "assumptions": "Düzgün yoğunluk; kendi kütleçekimiyle bağlı küre.",
+      "code": "—"
+    },
+    {
+      "id": "G10",
+      "category": "01-gravitasyon",
+      "name_tr": "Bağlantılı parametre dönüşümleri I",
+      "name_en": "Linked parameter conversions I",
+      "latex": "R,g\\Rightarrow M=\\frac{gR^2}{G},\\ \\rho=\\frac{3g}{4\\pi G R}; \\qquad R,\\rho\\Rightarrow M=\\frac{4}{3}\\pi\\rho R^3,\\ g=\\frac{4}{3}\\pi G\\rho R",
+      "variables": "R [m]; M [kg]; g [m/s²]; ρ [kg/m³]; G",
+      "assumptions": "Küresel gezegen; g = GM/R².",
+      "code": "planet.Planet.from_parameters, with_linked"
+    },
+    {
+      "id": "G11",
+      "category": "01-gravitasyon",
+      "name_tr": "Bağlantılı parametre dönüşümleri II",
+      "name_en": "Linked parameter conversions II",
+      "latex": "M,\\rho\\Rightarrow R=\\left(\\frac{3M}{4\\pi\\rho}\\right)^{1/3}; \\qquad g,\\rho\\Rightarrow R=\\frac{3g}{4\\pi G\\rho},\\ M=\\frac{gR^2}{G}=\\frac{9g^3}{16\\pi^2G^3\\rho^2}",
+      "variables": "R, M, g, ρ; G",
+      "assumptions": "Küresel model; dört nicelikten herhangi ikisi bağımsız.",
+      "code": "planet.Planet.from_parameters"
+    },
+    {
+      "id": "G12",
+      "category": "01-gravitasyon",
+      "name_tr": "Küre içinde serbest düşme (SHM)",
+      "name_en": "Free fall through a uniform sphere",
+      "latex": "\\ddot r + \\omega^2 r = 0,\\quad \\omega=\\sqrt{\\frac{4}{3}\\pi G\\rho}=\\sqrt{\\frac{GM}{R^3}};\\qquad T=2\\pi\\sqrt{\\frac{3}{4\\pi G\\rho}}=2\\pi\\sqrt{\\frac{R^3}{GM}}",
+      "variables": "r ≤ R; tünel içi; sürtünme yok",
+      "assumptions": "Düzgün yoğunluk; tünelin ihmal edilebilir kütlesi.",
+      "code": "—"
+    },
+    {
+      "id": "T01",
+      "category": "02-iki-cisim",
+      "name_tr": "Bağıl iki-cisim hareket denklemi",
+      "name_en": "Relative two-body equation of motion",
+      "latex": "\\ddot{\\vec r}=-\\frac{\\mu}{r^3}\\vec r,\\qquad \\mu=G(m_1+m_2),\\qquad \\vec r=\\vec r_2-\\vec r_1",
+      "variables": "μ [m³/s²]; r [m]; m1, m2 [kg]",
+      "assumptions": "Yalnız kütleçekimi; iki noktasal cisim; bağıl koordinatlar.",
+      "code": "kepler.propagate_kepler"
+    },
+    {
+      "id": "T02",
+      "category": "02-iki-cisim",
+      "name_tr": "İndirgenmiş kütle",
+      "name_en": "Reduced mass",
+      "latex": "m_{\\rm red}=\\frac{m_1 m_2}{m_1+m_2},\\qquad \\vec r_1=\\frac{m_2}{m_1+m_2}\\vec r,\\ \\vec r_2=-\\frac{m_1}{m_1+m_2}\\vec r",
+      "variables": "m_red [kg]; r bağıl konum",
+      "assumptions": "İki-cisim; toplam momentum sıfır (kütle merkezi çerçevesi).",
+      "code": "—"
+    },
+    {
+      "id": "T03",
+      "category": "02-iki-cisim",
+      "name_tr": "Özgül mekanik enerji",
+      "name_en": "Specific mechanical energy",
+      "latex": "\\varepsilon=\\frac{v^2}{2}-\\frac{\\mu}{r}=-\\frac{\\mu}{2a}\\quad(\\text{eliptik}),\\qquad a=-\\frac{\\mu}{2\\varepsilon}",
+      "variables": "ε [J/kg]; a [m]; eliptikte a>0, hiperbolde a<0, parabolde a→∞",
+      "assumptions": "İki-cisim; potansiyel sonsuzda 0; özgül (kütle başına).",
+      "code": "elements.specific_energy"
+    },
+    {
+      "id": "T04",
+      "category": "02-iki-cisim",
+      "name_tr": "Özgül açısal momentum",
+      "name_en": "Specific angular momentum",
+      "latex": "\\vec h=\\vec r\\times\\vec v,\\qquad h=|\\vec h|=r v\\cos\\gamma,\\qquad \\frac{dA}{dt}=\\frac{h}{2}",
+      "variables": "h [m²/s]; γ uçuş yolu açısı (yerel yataydan); A alan",
+      "assumptions": "İki-cisim; merkezî kuvvet → h korunur (sabit yön ve büyüklük).",
+      "code": "elements.angular_momentum"
+    },
+    {
+      "id": "T05",
+      "category": "02-iki-cisim",
+      "name_tr": "Eksantriklik (Laplace–Runge–Lenz) vektörü",
+      "name_en": "Eccentricity (Laplace–Runge–Lenz) vector",
+      "latex": "\\vec e=\\frac{\\vec v\\times\\vec h}{\\mu}-\\frac{\\vec r}{r},\\qquad e=|\\vec e|,\\qquad e^2=1+\\frac{2\\varepsilon h^2}{\\mu^2}",
+      "variables": "e boyutsuz; e vektörü periapsise doğru",
+      "assumptions": "İki-cisim; μ = GM; e vektörü korunur.",
+      "code": "elements.eccentricity_vector"
+    },
+    {
+      "id": "T06",
+      "category": "02-iki-cisim",
+      "name_tr": "Konik yörünge denklemi",
+      "name_en": "Conic orbit equation",
+      "latex": "r(\\nu)=\\frac{p}{1+e\\cos\\nu},\\qquad p=\\frac{h^2}{\\mu}=a(1-e^2)",
+      "variables": "r [m]; ν gerçek anomali; p [m] yarı-latus rektum; e eksantriklik",
+      "assumptions": "İki-cisim; odak merkezde; periapsis ν=0.",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "T07",
+      "category": "02-iki-cisim",
+      "name_tr": "Apsis yarıçapları",
+      "name_en": "Apsidal radii",
+      "latex": "r_p=\\frac{p}{1+e},\\qquad r_a=\\frac{p}{1-e}\\ \\ (e<1);\\qquad r_p=r_a=p\\ \\ (e=0)",
+      "variables": "r_p periapsis; r_a apoapsis [m]",
+      "assumptions": "Eliptik için r_a; hiperbol/parabolde r_a yok.",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "T08",
+      "category": "02-iki-cisim",
+      "name_tr": "Vis-viva denklemi",
+      "name_en": "Vis-viva equation",
+      "latex": "v^2=\\mu\\left(\\frac{2}{r}-\\frac{1}{a}\\right)=\\mu\\left(\\frac{2}{r}-\\frac{1}{a}\\right);\\qquad \\text{parabol: } v^2=\\frac{2\\mu}{r}",
+      "variables": "v [m/s]; a [m] (hiperbolde negatif)",
+      "assumptions": "İki-cisim; enerji korunumu.",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "T09",
+      "category": "02-iki-cisim",
+      "name_tr": "Hız bileşenleri ve uçuş yolu açısı",
+      "name_en": "Velocity components and flight-path angle",
+      "latex": "v_r=\\frac{\\mu}{h}e\\sin\\nu,\\qquad v_t=\\frac{\\mu}{h}(1+e\\cos\\nu),\\qquad \\tan\\gamma=\\frac{v_r}{v_t}=\\frac{e\\sin\\nu}{1+e\\cos\\nu}",
+      "variables": "v_r radyal; v_t teğetsel; γ yerel yataydan yukarı",
+      "assumptions": "İki-cisim; ν periapsisten.",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "T10",
+      "category": "02-iki-cisim",
+      "name_tr": "Yörünge sınıflandırması",
+      "name_en": "Orbit classification",
+      "latex": "e=0\\ \\text{dairesel};\\ 0<e<1\\ \\text{elips}\\ (\\varepsilon<0);\\ e=1\\ \\text{parabol}\\ (\\varepsilon=0);\\ e>1\\ \\text{hiperbol}\\ (\\varepsilon>0)",
+      "variables": "e eksantriklik; ε özgül enerji",
+      "assumptions": "İki-cisim; h≠0; radyal (h=0) ayrı ele alınır.",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "T11",
+      "category": "02-iki-cisim",
+      "name_tr": "Durum vektöründen elemanlar",
+      "name_en": "State vector to elements",
+      "latex": "h=|\\vec r\\times\\vec v|,\\ \\vec e=\\frac{\\vec v\\times\\vec h}{\\mu}-\\frac{\\vec r}{r},\\ a=-\\frac{\\mu}{2\\varepsilon},\\ p=\\frac{h^2}{\\mu};\\ i=\\arccos\\frac{h_z}{h},\\ \\cos\\Omega=\\frac{\\vec n\\cdot\\hat x}{n}",
+      "variables": "n = ẑ × h; Ω düğüm açısı; i eğim; ω argüman; ν gerçek anomali",
+      "assumptions": "İki-cisim; tekil durumlar e≈0 (ω,ν tanımsız), i≈0 (Ω tanımsız).",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "T12",
+      "category": "02-iki-cisim",
+      "name_tr": "Perifokal çerçeveden inertial'e dönüşüm",
+      "name_en": "Perifocal to inertial rotation",
+      "latex": "\\vec r_{\\rm in}=R_3(\\Omega)R_1(i)R_3(\\omega)\\,\\vec r_{\\rm pf},\\qquad \\vec r_{\\rm pf}=r\\,(\\cos\\nu,\\sin\\nu,0)",
+      "variables": "R3, R1 dönme matrisleri; pf perifokal",
+      "assumptions": "Klasik Euler açıları (3-1-3).",
+      "code": "elements.state_from_elements"
+    },
+    {
+      "id": "T13",
+      "category": "02-iki-cisim",
+      "name_tr": "Lagrange f ve g fonksiyonları (kısa)",
+      "name_en": "Lagrange f and g functions (brief)",
+      "latex": "\\vec r(t)=f\\vec r_0+g\\vec v_0,\\qquad f=1-\\frac{\\chi^2}{r_0}C(z),\\quad g=\\Delta t-\\frac{\\chi^3}{\\sqrt\\mu}S(z),\\quad z=\\alpha\\chi^2",
+      "variables": "χ evrensel değişken; α=1/a; C,S Stumpff fonksiyonları",
+      "assumptions": "İki-cisim; eliptik/parabolik/hiperbolik tek formülasyon.",
+      "code": "— (bu araçta anomalilerle)"
+    },
+    {
+      "id": "K01",
+      "category": "03-kepler",
+      "name_tr": "Kepler'in üçüncü yasası (Newton formu)",
+      "name_en": "Kepler's third law (Newtonian form)",
+      "latex": "T=2\\pi\\sqrt{\\frac{a^3}{\\mu}},\\qquad n=\\sqrt{\\frac{\\mu}{a^3}},\\qquad nT=2\\pi",
+      "variables": "T [s] periyot; a [m] yarı büyük eksen; n [rad/s] ortalama hareket",
+      "assumptions": "Eliptik; iki-cisim; μ=GM.",
+      "code": "kepler / elements.kepler_period, mean_motion"
+    },
+    {
+      "id": "K02",
+      "category": "03-kepler",
+      "name_tr": "Kepler denklemi (eliptik)",
+      "name_en": "Kepler's equation (elliptic)",
+      "latex": "M=E-e\\sin E,\\qquad M=M_0+n(t-t_0)",
+      "variables": "M ortalama anomali; E eksantrik anomali [rad]; e<1",
+      "assumptions": "Eliptik yörünge; M0=t0 anındaki ortalama anomali.",
+      "code": "kepler.solve_kepler_elliptic"
+    },
+    {
+      "id": "K03",
+      "category": "03-kepler",
+      "name_tr": "Anomali ilişkileri (eliptik)",
+      "name_en": "Anomaly relations (elliptic)",
+      "latex": "\\tan\\frac{\\nu}{2}=\\sqrt{\\frac{1+e}{1-e}}\\tan\\frac{E}{2},\\qquad r=a(1-e\\cos E),\\qquad \\cos\\nu=\\frac{\\cos E-e}{1-e\\cos E}",
+      "variables": "ν gerçek; E eksantrik; r [m]; a [m]",
+      "assumptions": "Eliptik; 0≤e<1; periapsis referansı.",
+      "code": "kepler.propagate_kepler"
+    },
+    {
+      "id": "K04",
+      "category": "03-kepler",
+      "name_tr": "Hiperbolik Kepler denklemi",
+      "name_en": "Hyperbolic Kepler's equation",
+      "latex": "M=e\\sinh H-H,\\qquad r=a_{\\rm abs}(e\\cosh H-1),\\qquad a_{\\rm abs}=\\frac{\\mu}{2\\varepsilon}=\\frac{p}{e^2-1};\\quad \\tan\\frac{\\nu}{2}=\\sqrt{\\frac{e+1}{e-1}}\\tanh\\frac{H}{2}",
+      "variables": "H hiperbolik anomali; e>1; a_abs>0",
+      "assumptions": "Hiperbolik yörünge; periapsis H=0.",
+      "code": "kepler.solve_kepler_hyperbolic"
+    },
+    {
+      "id": "K05",
+      "category": "03-kepler",
+      "name_tr": "Barker denklemi (parabolik)",
+      "name_en": "Barker's equation (parabolic)",
+      "latex": "M_p=D+\\frac{D^3}{3},\\qquad D=\\tan\\frac{\\nu}{2},\\qquad t-t_p=\\frac{1}{2}\\sqrt{\\frac{p^3}{\\mu}}\\left(D+\\frac{D^3}{3}\\right)",
+      "variables": "t_p periapsis zamanı; p [m]; D boyutsuz",
+      "assumptions": "Parabolik; e=1; periapsis t_p.",
+      "code": "kepler.solve_barker"
+    },
+    {
+      "id": "K06",
+      "category": "03-kepler",
+      "name_tr": "Perifokal konum (eliptik)",
+      "name_en": "Perifocal position (elliptic)",
+      "latex": "x=a(\\cos E-e),\\qquad y=a\\sqrt{1-e^2}\\sin E,\\qquad r=\\sqrt{x^2+y^2}",
+      "variables": "x,y perifokal [m]; E [rad]",
+      "assumptions": "Eliptik; perifokal eksenler (x periapsis).",
+      "code": "kepler.propagate_kepler"
+    },
+    {
+      "id": "K07",
+      "category": "03-kepler",
+      "name_tr": "Çok turlu yayılım",
+      "name_en": "Multi-revolution propagation",
+      "latex": "M(t)=M_0+n(t-t_0),\\quad M_{\\rm mod}=M-2\\pi\\left\\lfloor\\frac{M}{2\\pi}\\right\\rfloor,\\quad t_{p,k}=t_p+kT",
+      "variables": "k = 0,1,2,...; M_mod [0,2π); tur sayısı N=⌊(M-M0)/2π⌋",
+      "assumptions": "Eliptik; iki-cisim; pertürbasyon yok.",
+      "code": "kepler.propagate_kepler, simulate._revolution_info"
+    },
+    {
+      "id": "K08",
+      "category": "03-kepler",
+      "name_tr": "Klasik elemanlardan durum",
+      "name_en": "State from classical elements",
+      "latex": "\\vec r_{\\rm pf}=\\frac{p}{1+e\\cos\\nu}(\\cos\\nu,\\sin\\nu,0),\\qquad \\vec v_{\\rm pf}=\\sqrt{\\frac{\\mu}{p}}(-\\sin\\nu,e+\\cos\\nu,0)",
+      "variables": "a,e,i,Ω,ω,ν; p=a(1-e²) (hiperbolde a<0)",
+      "assumptions": "İki-cisim; perifokal çerçeve → inertial dönüşüm.",
+      "code": "elements.state_from_elements"
+    },
+    {
+      "id": "K09",
+      "category": "03-kepler",
+      "name_tr": "Hiperbolik asimptot ve sapma açısı",
+      "name_en": "Hyperbolic asymptote and deflection angle",
+      "latex": "\\nu_\\infty=\\arccos\\left(-\\frac{1}{e}\\right),\\qquad \\delta=2\\arcsin\\frac{1}{e}=2\\arctan\\frac{\\mu}{b v_\\infty^2}",
+      "variables": "ν∞ asimptot gerçek anomalisi; δ toplam sapma; b çarpışma parametresi",
+      "assumptions": "Hiperbolik; iki-cisim; hedef saçılması.",
+      "code": "elements.orbit_elements (e), analitik"
+    },
+    {
+      "id": "K10",
+      "category": "03-kepler",
+      "name_tr": "Hiperbolik artık hız (v∞)",
+      "name_en": "Hyperbolic excess velocity",
+      "latex": "v_\\infty=\\sqrt{2\\varepsilon}=\\sqrt{v^2-\\frac{2\\mu}{r}}=\\sqrt{v^2-v_{\\rm esc}^2(r)}",
+      "variables": "v∞ [m/s] sonsuzdaki hız; ε>0",
+      "assumptions": "Hiperbolik/parabolik; vakum; iki-cisim.",
+      "code": "simulate._energy / analysis"
+    },
+    {
+      "id": "K11",
+      "category": "03-kepler",
+      "name_tr": "Yörünge periyodu ve ortalama hareket",
+      "name_en": "Orbital period and mean motion",
+      "latex": "T=\\frac{2\\pi}{n},\\qquad n=\\sqrt{\\frac{\\mu}{a^3}};\\qquad \\text{daire: } T=2\\pi\\sqrt{\\frac{r^3}{\\mu}}",
+      "variables": "T [s]; n [rad/s]; a [m]",
+      "assumptions": "Eliptik/dairesel; iki-cisim.",
+      "code": "elements.kepler_period"
+    },
+    {
+      "id": "K12",
+      "category": "03-kepler",
+      "name_tr": "Yarı-latus rektum ve enerji bağı",
+      "name_en": "Semi-latus rectum and energy relation",
+      "latex": "p=\\frac{h^2}{\\mu}=a(1-e^2),\\qquad \\varepsilon=-\\frac{\\mu}{2a},\\qquad h=\\sqrt{\\mu p}",
+      "variables": "p [m]; h [m²/s]; ε [J/kg]",
+      "assumptions": "İki-cisim; eliptikte a>0, hiperbolde a<0.",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "L01",
+      "category": "04-firlatma",
+      "name_tr": "Fırlatma hızı bileşenleri ve açısal momentum",
+      "name_en": "Launch velocity components and angular momentum",
+      "latex": "h=r_0 v_0\\cos\\gamma,\\qquad \\varepsilon=\\frac{v_0^2}{2}-\\frac{\\mu}{r_0},\\qquad \\cos i=\\sin A\\cos\\varphi\\ \\ (\\text{yatay bileşen}; \\text{küre})",
+      "variables": "r0 başlangıç yarıçapı; v0 hız; γ ufka göre açı; A azimut (kuzeyden doğuya); φ enlem",
+      "assumptions": "Küresel gezegen; yerel yatay; dönme yok (veya inertial hız).",
+      "code": "launch.launch_state"
+    },
+    {
+      "id": "L02",
+      "category": "04-firlatma",
+      "name_tr": "Fırlatma noktası ve yerel çerçeve",
+      "name_en": "Launch point and local frame",
+      "latex": "\\hat u=(\\cos\\varphi\\cos\\lambda,\\cos\\varphi\\sin\\lambda,\\sin\\varphi),\\quad \\hat e=(-\\sin\\lambda,\\cos\\lambda,0),\\quad \\hat n=(-\\sin\\varphi\\cos\\lambda,-\\sin\\varphi\\sin\\lambda,\\cos\\varphi)",
+      "variables": "u yukarı; e doğu; n kuzey; φ enlem, λ boylam",
+      "assumptions": "Küre; oblate için jeodezik enlem ve elipsoit normali kullanılır.",
+      "code": "launch.local_frame, launch_point"
+    },
+    {
+      "id": "L03",
+      "category": "04-firlatma",
+      "name_tr": "Dönen yüzeyde fırlatma hızı",
+      "name_en": "Launch velocity on a rotating surface",
+      "latex": "\\vec v_{\\rm in}=\\vec v_{\\rm rel}+\\vec\\Omega\\times\\vec r_0,\\qquad |\\vec\\Omega\\times\\vec r_0|=\\Omega r_0\\cos\\varphi\\ \\ (\\text{küre})",
+      "variables": "v_rel yüzeye göre; Ω açısal hız; φ enlem",
+      "assumptions": "Sabit Ω; küresel gezegen; dönen atmosfer aynı hızda.",
+      "code": "launch.launch_state, planet.surface_velocity"
+    },
+    {
+      "id": "L04",
+      "category": "04-firlatma",
+      "name_tr": "Yatay fırlatmada yörüngeyi sıyırma eşiği",
+      "name_en": "Horizontal-launch grazing threshold",
+      "latex": "v_{\\min}^2=\\frac{2\\mu}{r_0}\\frac{R_{\\rm eff}}{r_0+R_{\\rm eff}},\\qquad R_{\\rm eff}=R+r_{\\rm top};\\quad \\text{top nokta: } R_{\\rm eff}=R \\Rightarrow v_{\\min}=v_c",
+      "variables": "r0 = R_eff + h; h platform yüksekliği; v_min inertial hız",
+      "assumptions": "Küresel gezegen; tam yatay (γ=0); iki-cisim; atmosfersiz.",
+      "code": "analysis.horizontal_orbit_thresholds"
+    },
+    {
+      "id": "L05",
+      "category": "04-firlatma",
+      "name_tr": "Yatay fırlatma kritik hızları",
+      "name_en": "Horizontal-launch critical speeds",
+      "latex": "v_c(r_0)=\\sqrt{\\frac{\\mu}{r_0}},\\qquad v_{\\rm esc}(r_0)=\\sqrt{\\frac{2\\mu}{r_0}};\\qquad v_c(R)=\\sqrt{gR}\\approx 7.91\\ \\mathrm{km/s},\\quad v_{\\rm esc}(R)=\\sqrt{2gR}\\approx 11.19\\ \\mathrm{km/s}\\ \\ (\\text{Dünya, ortalama})",
+      "variables": "r0 = R+h; Dünya için R_mean=6371 km, g=GM/R²≈9.8203 m/s²",
+      "assumptions": "Küresel Dünya; yüzeyde; iki-cisim; dönme yok.",
+      "code": "analysis.horizontal_orbit_thresholds"
+    },
+    {
+      "id": "L06",
+      "category": "04-firlatma",
+      "name_tr": "Newton'ın topu — hıza göre yörünge",
+      "name_en": "Newton's cannonball — orbit vs speed",
+      "latex": "v<v_{\\min}\\Rightarrow \\text{çarpma};\\quad v_{\\min}\\le v<v_c\\Rightarrow \\text{elips, } r_p\\ge R_{\\rm eff};\\quad v=v_c\\Rightarrow \\text{dairesel};\\quad v_c<v<v_{\\rm esc}\\Rightarrow \\text{elips};\\quad v=v_{\\rm esc}\\Rightarrow \\text{parabol};\\quad v>v_{\\rm esc}\\Rightarrow \\text{hiperbol}",
+      "variables": "Yatay atış; yükseklik h; hız v (inertial)",
+      "assumptions": "Vakum; küresel gezegen; çarpışma yoksa; yalnızca iki-cisim.",
+      "code": "elements.orbit_elements + sweep"
+    },
+    {
+      "id": "L07",
+      "category": "04-firlatma",
+      "name_tr": "Dönen gezegende doğuya/batıya/dikey etkin kaçış hızı",
+      "name_en": "Effective escape speed east/west/radial on a rotating planet",
+      "latex": "v_{\\rm rel,east}^{\\rm horiz}=v_{\\rm esc,in}-u,\\quad v_{\\rm rel,west}^{\\rm horiz}=v_{\\rm esc,in}+u,\\quad v_{\\rm rel}^{\\rm radial}=\\sqrt{v_{\\rm esc,in}^2-u^2};\\qquad v_{\\rm rel}(A)=\\sqrt{v_{\\rm esc,in}^2-u^2\\cos^2A}-u\\sin A,\\quad u=\\Omega r_0\\cos\\varphi",
+      "variables": "u yüzey hızı; v_esc,in inertial kaçış hızı; A azimut (kuzeyden doğuya); yatay fırlatmada hız vektörü u ile aynı doğrultuda toplanır",
+      "assumptions": "Küresel dönen gezegen; sabit Ω; yatay fırlatmada inertial hızın yönü ile u aynı hizada (doğu/batı); genel azimutta v_in²=v_rel²+u²+2v_rel u sinA.",
+      "code": "analysis.surface_launch_thresholds"
+    },
+    {
+      "id": "L08",
+      "category": "04-firlatma",
+      "name_tr": "Düzlemsel atış menzili (kısa)",
+      "name_en": "Flat-ground projectile range (short)",
+      "latex": "R_{\\rm flat}=\\frac{v_0^2\\sin 2\\theta}{g},\\qquad h_{\\max}=\\frac{v_0^2\\sin^2\\theta}{2g},\\qquad t_{\\rm ucus}=\\frac{2v_0\\sin\\theta}{g}",
+      "variables": "θ ufka göre açı; g sabit; düz zemin",
+      "assumptions": "Düz Dünya; homojen g; sürükleme yok; küçük hız/menzil (v≪v_c, R≪R_gezegen).",
+      "code": "—"
+    },
+    {
+      "id": "L09",
+      "category": "04-firlatma",
+      "name_tr": "Fırlatma yüksekliğine göre dairesel hız",
+      "name_en": "Circular speed vs launch altitude",
+      "latex": "v_c(h)=\\sqrt{\\frac{\\mu}{R+h}}=v_c(R)\\left(1+\\frac{h}{R}\\right)^{-1/2}\\approx v_c(R)\\left(1-\\frac{h}{2R}\\right)",
+      "variables": "h [m]; R [m]; v_c(R) yüzey dairesel hızı",
+      "assumptions": "Küre; h≪R yaklaşımı; iki-cisim.",
+      "code": "analysis.horizontal_orbit_thresholds"
+    },
+    {
+      "id": "E01",
+      "category": "05-kacis-soi",
+      "name_tr": "Enerji ile kaçış koşulu",
+      "name_en": "Escape condition by energy",
+      "latex": "\\varepsilon=\\frac{v^2}{2}-\\frac{\\mu}{r}\\ge 0\\iff v\\ge v_{\\rm esc}(r)=\\sqrt{\\frac{2\\mu}{r}}",
+      "variables": "ε [J/kg]; v inertial hız; r merkezden uzaklık",
+      "assumptions": "İki-cisim; vakum; itki yok; potansiyel sonsuzda 0.",
+      "code": "simulate._energy, escape_definitions.energy_threshold"
+    },
+    {
+      "id": "E02",
+      "category": "05-kacis-soi",
+      "name_tr": "Hiperbolik artık hız ve enerji",
+      "name_en": "Hyperbolic excess speed and energy",
+      "latex": "v_\\infty^2=v^2-\\frac{2\\mu}{r}=2\\varepsilon,\\qquad \\varepsilon=\\frac{\\mu}{2a_{\\rm abs}}>0\\ \\ (a<0)",
+      "variables": "v∞ [m/s]; v_∞∞=0 parabolde; a_abs=μ/(2ε)",
+      "assumptions": "Hiperbolik; iki-cisim.",
+      "code": "kepler.propagate_kepler (hyperbolic)"
+    },
+    {
+      "id": "E03",
+      "category": "05-kacis-soi",
+      "name_tr": "Hiperbolik parametreler",
+      "name_en": "Hyperbolic parameters",
+      "latex": "e=\\sqrt{1+\\frac{2\\varepsilon h^2}{\\mu^2}},\\qquad r_p=\\frac{p}{1+e},\\qquad p=\\frac{h^2}{\\mu},\\qquad a=-\\frac{\\mu}{2\\varepsilon}",
+      "variables": "e>1; rp periapsis; a negatif",
+      "assumptions": "Hiperbolik; iki-cisim.",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "E04",
+      "category": "05-kacis-soi",
+      "name_tr": "Sapma açısı ve çarpışma parametresi",
+      "name_en": "Deflection angle and impact parameter",
+      "latex": "\\delta=2\\arcsin\\frac{1}{e}=2\\arctan\\frac{\\mu}{b v_\\infty^2},\\qquad b=\\frac{h}{v_\\infty}=\\sqrt{r_p^2\\left(1+\\frac{2\\mu}{r_p v_\\infty^2}\\right)}",
+      "variables": "b [m] asimptotik çarpışma parametresi; δ [rad]; rp [m]",
+      "assumptions": "Hiperbolik; hedef sabit; iki-cisim; v∞>0.",
+      "code": "—"
+    },
+    {
+      "id": "E05",
+      "category": "05-kacis-soi",
+      "name_tr": "Hiperbolik etki kesiti",
+      "name_en": "Hyperbolic cross section",
+      "latex": "\\sigma=\\pi b^2=\\pi r_p^2\\left(1+\\frac{2\\mu}{r_p v_\\infty^2}\\right)",
+      "variables": "σ [m²]; rp hedef yarıçapı+nesne; v∞",
+      "assumptions": "Hiperbolik; iki-cisim; noktasal hedef.",
+      "code": "—"
+    },
+    {
+      "id": "E06",
+      "category": "05-kacis-soi",
+      "name_tr": "Hill küresi",
+      "name_en": "Hill sphere",
+      "latex": "r_H\\approx a\\left(\\frac{m}{3M}\\right)^{1/3}",
+      "variables": "a gezegenin yıldız etrafındaki yarı büyük ekseni; m gezegen kütlesi; M yıldız kütlesi",
+      "assumptions": "Dairesel restricted üç-cisim; m≪M; prograde/retrograd ayrımı ihmal.",
+      "code": "elements.hill_radius"
+    },
+    {
+      "id": "E07",
+      "category": "05-kacis-soi",
+      "name_tr": "Laplace etki küresi (SOI)",
+      "name_en": "Laplace sphere of influence (SOI)",
+      "latex": "r_{\\rm SOI}\\approx a\\left(\\frac{m}{M}\\right)^{2/5}",
+      "variables": "a; m; M; r_SOI [m]",
+      "assumptions": "Patched-conic yaklaşımı; m≪M; ampirik/analitik türetim.",
+      "code": "elements.laplace_soi"
+    },
+    {
+      "id": "E08",
+      "category": "05-kacis-soi",
+      "name_tr": "SOI ve enerji eşiğinin farkı",
+      "name_en": "Difference between SOI and energy thresholds",
+      "latex": "\\text{Kaçış (enerji): } \\varepsilon\\ge 0\\ \\text{anı};\\qquad \\text{Kaçış (SOI): } r\\ge r_{\\rm SOI}\\ \\text{anı};\\qquad t_{\\rm SOI}\\ge t_{\\varepsilon}\\ \\text{(tipik, dışa giden yörünge)}",
+      "variables": "t_ε enerji sıfır geçiş zamanı; t_SOI SOI geçiş zamanı",
+      "assumptions": "SOI tanımı referans yıldıza bağlıdır; iki-cisim probleminde keyfî yarıçaptır.",
+      "code": "simulate.escape_definitions"
+    },
+    {
+      "id": "E09",
+      "category": "05-kacis-soi",
+      "name_tr": "Parabolik yörünge parametreleri",
+      "name_en": "Parabolic orbit parameters",
+      "latex": "e=1,\\quad \\varepsilon=0,\\quad p=2r_p,\\quad r=\\frac{2r_p}{1+\\cos\\nu}=\\frac{p}{2}(1+D^2),\\quad D=\\tan\\frac{\\nu}{2}",
+      "variables": "rp periapsis; D Barker değişkeni",
+      "assumptions": "Parabolik; iki-cisim; v=v_esc.",
+      "code": "kepler.propagate_kepler"
+    },
+    {
+      "id": "E10",
+      "category": "05-kacis-soi",
+      "name_tr": "Düşük yörüngeden teğetsel impuls ile kaçış",
+      "name_en": "Escape from circular orbit by tangential impulse",
+      "latex": "\\Delta v=( \\sqrt{2}-1)v_c\\approx 0.4142\\,v_c;\\qquad v_c=7.67\\ \\mathrm{km/s}\\Rightarrow \\Delta v\\approx 3.18\\ \\mathrm{km/s}\\ \\ (\\text{400 km})",
+      "variables": "v_c dairesel yörünge hızı; impuls periapsiste prograde",
+      "assumptions": "İki-cisim; anlık impuls; yörünge dairesel.",
+      "code": "forces.ThrustSpec(mode='impulse')"
+    },
+    {
+      "id": "R01",
+      "category": "06-donen-gezegen",
+      "name_tr": "Dönen çerçevede hareket denklemi",
+      "name_en": "Equation of motion in rotating frame",
+      "latex": "\\ddot{\\vec r}_{\\rm rel}=-\\frac{\\mu}{r^3}\\vec r-2\\vec\\Omega\\times\\dot{\\vec r}_{\\rm rel}-\\vec\\Omega\\times(\\vec\\Omega\\times\\vec r),\\qquad \\vec\\Omega=\\Omega\\hat z",
+      "variables": "r_rel dönen çerçevede konum; Ω sabit",
+      "assumptions": "Sabit açısal hızlı dönme; merkez sabit; küresel veya eksenel simetrik potansiyel.",
+      "code": "simulate (inertial entegrasyon; dönüşüm)"
+    },
+    {
+      "id": "R02",
+      "category": "06-donen-gezegen",
+      "name_tr": "Jacobi / dönen çerçeve enerjisi",
+      "name_en": "Jacobi / rotating-frame energy",
+      "latex": "E_{\\rm rot}=\\frac{1}{2}|\\dot{\\vec r}_{\\rm rel}|^2-\\frac{\\mu}{r}-\\frac{1}{2}\\Omega^2 s^2=\\text{sabit},\\qquad s^2=x^2+y^2",
+      "variables": "s dönme eksenine dik uzaklık; E_rot [J/kg]",
+      "assumptions": "Sabit Ω; eksenel simetrik potansiyel; sürtünme/itki yok.",
+      "code": "—"
+    },
+    {
+      "id": "R03",
+      "category": "06-donen-gezegen",
+      "name_tr": "Etkin yüzey çekimi (dönen küre — ekvator)",
+      "name_en": "Effective surface gravity (rotating sphere — equator)",
+      "latex": "g_{\\rm eff}=\\frac{\\mu}{R^2}-\\Omega^2 R,\\qquad g_{\\rm eff}(\\varphi)=\\frac{\\mu}{R^2}-\\Omega^2R\\cos^2\\varphi\\quad(\\text{radyal bileşen})",
+      "variables": "φ enlem; Ω; R; dönen küre",
+      "assumptions": "Küre şekli korunur; yüzeyde durgun cisim; merkezkaç radyal bileşeni.",
+      "code": "planet.Planet.effective_gravity"
+    },
+    {
+      "id": "R04",
+      "category": "06-donen-gezegen",
+      "name_tr": "Dönme kırılma (breakup) hızı ve periyodu",
+      "name_en": "Rotational breakup speed and period",
+      "latex": "\\Omega_{\\max}=\\sqrt{\\frac{\\mu}{R^3}}=\\sqrt{\\frac{4\\pi G\\rho}{3}},\\qquad T_{\\min}=\\frac{2\\pi}{\\Omega_{\\max}}=\\sqrt{\\frac{3\\pi}{G\\rho}}",
+      "variables": "Ω_max [rad/s]; T_min [s]; ρ ortalama yoğunluk",
+      "assumptions": "Kütleçekimiyle bağlı dönen küre; yüzeyde etkin çekim sıfır (ekvator).",
+      "code": "—"
+    },
+    {
+      "id": "R05",
+      "category": "06-donen-gezegen",
+      "name_tr": "Jeostasyoner yarıçap",
+      "name_en": "Geostationary radius",
+      "latex": "r_{\\rm geo}=\\left(\\frac{\\mu}{\\Omega^2}\\right)^{1/3},\\qquad T_{\\rm rot}=\\frac{2\\pi}{\\Omega};\\qquad \\text{Dünya: } r_{\\rm geo}\\approx 42164\\ \\mathrm{km}\\ (h\\approx 35786\\ \\mathrm{km})",
+      "variables": "μ; Ω gezegenin dönme açısal hızı",
+      "assumptions": "Dairesel ekvatoral yörünge; dönme periyodu=gezegen periyodu; iki-cisim.",
+      "code": "—"
+    },
+    {
+      "id": "R06",
+      "category": "06-donen-gezegen",
+      "name_tr": "Dönen çerçevede serbest bırakma",
+      "name_en": "Release in rotating frame",
+      "latex": "\\vec v_{\\rm rel}(0)=-\\vec\\Omega\\times\\vec r_0\\ \\ (\\text{yüzeyle birlikte dönen cisim});\\qquad \\vec a_{\\rm Cor}=-2\\vec\\Omega\\times\\vec v_{\\rm rel}",
+      "variables": "r0 ekvatorda; yüzey hızı u=ΩR doğuya",
+      "assumptions": "Dönen gezegen; inertial yörünge korunur; dönen çerçevede rozet şekli.",
+      "code": "launch.launch_state (speed=0, surface)"
+    },
+    {
+      "id": "R07",
+      "category": "06-donen-gezegen",
+      "name_tr": "Dönen çerçevede düşen cismin doğuya sapması (kısa)",
+      "name_en": "Eastward deflection of a falling body (brief)",
+      "latex": "\\Delta x_{\\rm east}\\approx \\frac{1}{3}\\Omega g\\,t^3\\cos\\varphi=\\frac{1}{3}\\Omega\\sqrt{\\frac{8h^3}{g}}\\cos\\varphi",
+      "variables": "h düşme yüksekliği; φ enlem; t düşme süresi",
+      "assumptions": "Küçük yükseklik; sabit g; hava direnci yok; ilk mertebe Coriolis.",
+      "code": "—"
+    },
+    {
+      "id": "R08",
+      "category": "06-donen-gezegen",
+      "name_tr": "Dönen gezegende yüzey hızı",
+      "name_en": "Surface speed on a rotating planet",
+      "latex": "u(\\varphi)=\\Omega R\\cos\\varphi;\\qquad u_{\\rm ekvator}=\\Omega R\\approx 465.1\\ \\mathrm{m/s}\\ (\\text{Dünya})",
+      "variables": "φ enlem; R; Ω",
+      "assumptions": "Küre; katı cisim dönüşü; ekvatorda maksimum.",
+      "code": "planet.Planet.surface_velocity"
+    },
+    {
+      "id": "O01",
+      "category": "07-basiklik-j2",
+      "name_tr": "Basık elipsoit geometrisi",
+      "name_en": "Oblate spheroid geometry",
+      "latex": "f=\\frac{R_e-R_p}{R_e},\\qquad e_s=\\sqrt{1-\\frac{R_p^2}{R_e^2}}=\\sqrt{2f-f^2},\\qquad R_v=(R_e^2R_p)^{1/3}=R_e(1-f)^{1/3}",
+      "variables": "R_e ekvatoral; R_p kutupsal; f basıklık; e_s elipsoit eksantrikliği; R_v hacim yarıçapı",
+      "assumptions": "Basık elipsoit; dönme ekseni z.",
+      "code": "planet.Planet.equatorial_radius, polar_radius"
+    },
+    {
+      "id": "O02",
+      "category": "07-basiklik-j2",
+      "name_tr": "J2 tanımı (düzgün elipsoit)",
+      "name_en": "J2 definition (uniform spheroid)",
+      "latex": "J_2=\\frac{C-A}{MR_e^2};\\qquad \\text{düzgün yoğunluk: } J_2=\\frac{R_e^2-R_p^2}{5R_e^2}=\\frac{2f-f^2}{5}\\approx\\frac{2}{5}f",
+      "variables": "C, A kutupsal/ekvatoral atalet momentleri; M kütle; R_e",
+      "assumptions": "Düzgün yoğunluklu elipsoit; gerçek gezegenlerde J2 ayrıca ölçülür/verilir.",
+      "code": "planet.Planet.j2"
+    },
+    {
+      "id": "O03",
+      "category": "07-basiklik-j2",
+      "name_tr": "J2 potansiyeli ve Legendre polinomu",
+      "name_en": "J2 potential and Legendre polynomial",
+      "latex": "\\Phi(r,\\theta)=-\\frac{\\mu}{r}\\left[1-J_2\\left(\\frac{R_e}{r}\\right)^2P_2(\\cos\\theta)\\right],\\qquad P_2(x)=\\frac{1}{2}(3x^2-1),\\qquad \\cos\\theta=\\frac{z}{r}",
+      "variables": "θ kutup açısı (colatitude); P2 Legendre; J2 zonals",
+      "assumptions": "Zonsal harmonik açılımı; eksenel simetrik; J2 terimiyle kesilmiş; ince kabuk dışı r≥R_e.",
+      "code": "planet.Planet.potential"
+    },
+    {
+      "id": "O04",
+      "category": "07-basiklik-j2",
+      "name_tr": "J2 ivme (küresel bileşenler)",
+      "name_en": "J2 acceleration (spherical components)",
+      "latex": "a_r=-\\frac{\\mu}{r^2}+3\\frac{\\mu J_2R_e^2}{r^4}P_2(\\cos\\theta),\\qquad a_\\theta=3\\frac{\\mu J_2R_e^2}{r^4}\\sin\\theta\\cos\\theta",
+      "variables": "a_r radyal (dışa +); a_θ kutup açısı yönünde artan (güneye)",
+      "assumptions": "J2 potansiyelinin gradyanı; θ kutup açısı.",
+      "code": "planet.Planet.gravity_accel"
+    },
+    {
+      "id": "O05",
+      "category": "07-basiklik-j2",
+      "name_tr": "J2 ivme (kartezyen)",
+      "name_en": "J2 acceleration (Cartesian)",
+      "latex": "\\vec a_{J_2}=\\frac{3}{2}\\frac{J_2\\mu R_e^2}{r^5}\\begin{pmatrix}x(5z^2/r^2-1)\\\\ y(5z^2/r^2-1)\\\\ z(5z^2/r^2-3)\\end{pmatrix},\\qquad \\vec a=-\\frac{\\mu\\vec r}{r^3}+\\vec a_{J_2}",
+      "variables": "x,y,z [m]; r=|r|; J2; R_e",
+      "assumptions": "J2 terimi; eksenel simetrik; dönme ekseni z.",
+      "code": "planet.Planet.gravity_accel, forces.total_acceleration"
+    },
+    {
+      "id": "O06",
+      "category": "07-basiklik-j2",
+      "name_tr": "Yüzeyde etkin çekim (oblate + dönme)",
+      "name_en": "Effective surface gravity (oblate + rotation)",
+      "latex": "\\vec g_{\\rm eff}(\\vec r)=\\vec g_{\\rm grav}(\\vec r)+\\Omega^2(x,y,0);\\qquad g_{\\rm eff,ekvator}=\\frac{\\mu}{R_e^2}-\\Omega^2R_e\\ \\ (\\text{J2 düzeltmesiyle})",
+      "variables": "r yüzeyde; Ω; J2 gravitasyonu oblate modelde dahil",
+      "assumptions": "Dönen + basık gezegen; yüzeyde durgun; jeopotansiyel.",
+      "code": "planet.Planet.effective_gravity, surface_gravity_effective"
+    },
+    {
+      "id": "O07",
+      "category": "07-basiklik-j2",
+      "name_tr": "J2 seküler düğüm presesyonu",
+      "name_en": "J2 secular nodal precession",
+      "latex": "\\dot\\Omega=-\\frac{3}{2}nJ_2\\left(\\frac{R_e}{p}\\right)^2\\cos i",
+      "variables": "Ω düğüm açısı; n=√(μ/a³); p=a(1-e²); i eğim",
+      "assumptions": "Ortalama eleman; J2 birinci mertebe; küçük J2; kısa periyotlu salınımlar ihmal.",
+      "code": "doğrulama: verify.py kontrol 10"
+    },
+    {
+      "id": "O08",
+      "category": "07-basiklik-j2",
+      "name_tr": "J2 seküler periapsis presesyonu",
+      "name_en": "J2 secular apsidal precession",
+      "latex": "\\dot\\omega=\\frac{3}{4}nJ_2\\left(\\frac{R_e}{p}\\right)^2\\left(5\\cos^2 i-1\\right)",
+      "variables": "ω periapsis argümanı; n; p; i",
+      "assumptions": "Ortalama eleman; birinci mertebe J2.",
+      "code": "—"
+    },
+    {
+      "id": "O09",
+      "category": "07-basiklik-j2",
+      "name_tr": "Kritik eğim",
+      "name_en": "Critical inclination",
+      "latex": "\\cos^2 i_c=\\frac{1}{5}\\Rightarrow i_c=\\arccos\\frac{1}{\\sqrt5}\\approx 63.435^\\circ,\\qquad \\dot\\omega=0",
+      "variables": "i_c kritik eğim",
+      "assumptions": "J2 birinci mertebe; ω presesyonu sıfır (donmuş yörünge eğilimi).",
+      "code": "—"
+    },
+    {
+      "id": "O10",
+      "category": "07-basiklik-j2",
+      "name_tr": "J2 ortalama hareket düzeltmesi",
+      "name_en": "J2 mean motion correction",
+      "latex": "\\dot M=n\\left[1+\\frac{3}{4}J_2\\left(\\frac{R_e}{p}\\right)^2\\sqrt{1-e^2}\\left(3\\cos^2 i-1\\right)\\right]\\quad(\\text{birinci mertebe})",
+      "variables": "M ortalama anomali; n; J2; p; e; i",
+      "assumptions": "Ortalama eleman; birinci mertebe J2; işaret/katsayı kaynağa göre doğrulanmalı.",
+      "code": "—"
+    },
+    {
+      "id": "O11",
+      "category": "07-basiklik-j2",
+      "name_tr": "Maclaurin elipsoidi (düzgün dönen sıvı)",
+      "name_en": "Maclaurin spheroid (uniform rotating fluid)",
+      "latex": "\\frac{\\Omega^2}{\\pi G\\rho}=\\frac{2\\sqrt{1-e_s^2}}{e_s^3}\\left[(3-2e_s^2)\\arcsin e_s-3e_s\\sqrt{1-e_s^2}\\right]",
+      "variables": "e_s elipsoit eksantrikliği; ρ; Ω; düzgün yoğunluklu homojen sıvı",
+      "assumptions": "Hidrostatik denge; düzgün yoğunluk; eksenel dönme; viskoz olmayan akışkan varsayımı.",
+      "code": "—"
+    },
+    {
+      "id": "O12",
+      "category": "07-basiklik-j2",
+      "name_tr": "Oblate yüzeyde kaçış hızı",
+      "name_en": "Escape speed on an oblate surface",
+      "latex": "v_{\\rm esc}(\\vec r)=\\sqrt{-2\\Phi_{J_2}(\\vec r)}=\\sqrt{\\frac{2\\mu}{r}-\\frac{2\\mu J_2R_e^2}{r^3}P_2(\\cos\\theta)}",
+      "variables": "r yüzey noktası; θ kutup açısı; J2 potansiyeli dahil",
+      "assumptions": "İki-cisim + J2 potansiyeli; vakum; inertial hız.",
+      "code": "planet.Planet.escape_speed"
+    },
+    {
+      "id": "O13",
+      "category": "07-basiklik-j2",
+      "name_tr": "Oblate yüzey denklemi ve yarıçapı",
+      "name_en": "Oblate surface equation and radius",
+      "latex": "\\frac{x^2+y^2}{R_e^2}+\\frac{z^2}{R_p^2}=1,\\qquad r_s(\\theta)=\\left(\\frac{\\sin^2\\theta}{R_e^2}+\\frac{\\cos^2\\theta}{R_p^2}\\right)^{-1/2}",
+      "variables": "θ kutup açısı; r_s yöndeki yüzey yarıçapı",
+      "assumptions": "Basık elipsoit; merkez orijinde.",
+      "code": "planet.Planet.surface_radius_dir"
+    },
+    {
+      "id": "A01",
+      "category": "08-atmosfer",
+      "name_tr": "Hidrostatik denge ve ölçek yüksekliği",
+      "name_en": "Hydrostatic equilibrium and scale height",
+      "latex": "\\frac{dp}{dh}=-\\rho g,\\qquad p=\\rho R_{\\rm sp}T,\\qquad H=\\frac{R_{\\rm sp}T}{g}=\\frac{k_BT}{m g}",
+      "variables": "p [Pa]; ρ [kg/m³]; h [m]; R_sp özgül gaz sabiti; T [K]; H [m]",
+      "assumptions": "İdeal gaz; izotermal/yerel sabit g; hidrostatik denge.",
+      "code": "planet.Atmosphere"
+    },
+    {
+      "id": "A02",
+      "category": "08-atmosfer",
+      "name_tr": "Üstel atmosfer",
+      "name_en": "Exponential atmosphere",
+      "latex": "\\rho(h)=\\rho_0 e^{-h/H}\\ \\ (0\\le h\\le h_{\\rm top}),\\qquad p(h)=p_0e^{-h/H}",
+      "variables": "ρ0 yüzey yoğunluğu; H ölçek yüksekliği; h_top kesme yüksekliği",
+      "assumptions": "İzotermal; sabit g; tek katman; araç modeli.",
+      "code": "planet.Atmosphere.density"
+    },
+    {
+      "id": "A03",
+      "category": "08-atmosfer",
+      "name_tr": "Sürükleme kuvveti ve ivmesi",
+      "name_en": "Drag force and acceleration",
+      "latex": "\\vec F_D=-\\frac{1}{2}\\rho C_D A\\,|\\vec v_{\\rm rel}|\\,\\vec v_{\\rm rel},\\qquad \\vec a_D=\\frac{\\vec F_D}{m}=-\\frac{\\rho C_DA}{2m}|\\vec v_{\\rm rel}|\\,\\vec v_{\\rm rel},\\qquad \\vec v_{\\rm rel}=\\vec v-\\vec\\Omega\\times\\vec r",
+      "variables": "C_D sürükleme katsayısı; A kesit alanı [m²]; m kütle [kg]; v_rel atmosfere göre hız (atmosfer gezegenle döner)",
+      "assumptions": "Sürükleme kuvveti hızın karesiyle; türbülanslı akış (yüksek Re); top için C_D≈0.47 (Re~10⁴–10⁵); seyrek üst atmosferde geçerli değil.",
+      "code": "forces.drag_acceleration"
+    },
+    {
+      "id": "A04",
+      "category": "08-atmosfer",
+      "name_tr": "Balistik katsayı",
+      "name_en": "Ballistic coefficient",
+      "latex": "\\beta=\\frac{m}{C_DA},\\qquad \\vec a_D=-\\frac{\\rho}{2\\beta}|\\vec v_{\\rm rel}|\\,\\vec v_{\\rm rel}",
+      "variables": "β [kg/m²]; m [kg]; C_D; A [m²]",
+      "assumptions": "Tanım; β büyükse sürükleme etkisi az.",
+      "code": "forces.ObjectSpec.cross_section_area"
+    },
+    {
+      "id": "A05",
+      "category": "08-atmosfer",
+      "name_tr": "Sürüklemede enerji kaybı",
+      "name_en": "Energy loss due to drag",
+      "latex": "\\frac{d\\varepsilon}{dt}=\\vec v\\cdot\\vec a_D=-\\frac{\\rho C_DA}{2m}|\\vec v_{\\rm rel}|^3\\le 0",
+      "variables": "ε [J/kg]; v inertial; v_rel; not: dönme varsa enerji inertial çerçevede tanımlı",
+      "assumptions": "Sürükleme harekete zıt; sadece sürükleme varsa enerji azalır.",
+      "code": "simulate._energy (örneklerde tanılama)"
+    },
+    {
+      "id": "A06",
+      "category": "08-atmosfer",
+      "name_tr": "Dairesel yörünge yarıçap bozunması (yaklaşık)",
+      "name_en": "Approximate circular-orbit radius decay",
+      "latex": "\\frac{da}{dt}\\approx-\\frac{\\rho(h)\\,C_DA}{m}\\,\\sqrt{\\mu a}\\,\\Big|_{v_{\\mathrm{rel}}\\approx v_c}\\quad\\Rightarrow\\quad \\text{sabit }C_DA/m:\\ \\frac{da}{dt}=-\\frac{\\rho C_DA}{m}\\sqrt{\\mu a}",
+      "variables": "a [m]; ρ(h) [kg/m³]; C_D A/m [m²/kg]; h=a-R",
+      "assumptions": "Dairesel yörünge; atmosferle birlikte dönme ihmal (veya eklendi); yavaş bozunma; kısa süreli.",
+      "code": "—"
+    },
+    {
+      "id": "A07",
+      "category": "08-atmosfer",
+      "name_tr": "Terminal hız",
+      "name_en": "Terminal velocity",
+      "latex": "v_t=\\sqrt{\\frac{2mg}{\\rho C_DA}}",
+      "variables": "v_t [m/s]; m [kg]; g [m/s²]; ρ; C_D; A",
+      "assumptions": "Sabit yoğunluk; a_D = g; düşük Mach; sürükleme katsayısı sabit.",
+      "code": "—"
+    },
+    {
+      "id": "A08",
+      "category": "08-atmosfer",
+      "name_tr": "Atmosferik giriş açısı (tanım)",
+      "name_en": "Atmospheric entry angle (definition)",
+      "latex": "\\gamma=\\arctan\\frac{v_r}{v_t};\\qquad \\gamma<0\\ \\text{(içe doğru)};\\qquad \\dot\\varepsilon_{\\rm drag}\\propto \\rho v^3",
+      "variables": "γ uçuş yolu açısı; v_r radyal, v_t teğetsel",
+      "assumptions": "Tanım; giriş ısınmasının niteliksel ölçüsü ρv³ (tam ısı akısı modeli değil).",
+      "code": "elements.orbit_elements"
+    },
+    {
+      "id": "P01",
+      "category": "09-itti",
+      "name_tr": "İmpuls (anlık) hız değişimi",
+      "name_en": "Impulse velocity change",
+      "latex": "\\vec v^+=\\vec v^-+\\Delta\\vec v,\\qquad \\vec r^+=\\vec r^-;\\qquad \\Delta\\varepsilon=\\vec v^-\\cdot\\Delta\\vec v+\\frac{1}{2}|\\Delta\\vec v|^2",
+      "variables": "Δv [m/s] vektörü; + sonrası, − öncesi; ε özgül enerji",
+      "assumptions": "Sonsuz kısa itki; yerçekimi/sürükleme etkisi ihmal (anlık).",
+      "code": "forces.ThrustSpec(mode='impulse'), simulate._prepare_initial"
+    },
+    {
+      "id": "P02",
+      "category": "09-itti",
+      "name_tr": "Tsiolkovsky roket denklemi",
+      "name_en": "Tsiolkovsky rocket equation",
+      "latex": "\\Delta v=v_e\\ln\\frac{m_0}{m_1}=I_{\\rm sp}g_0\\ln\\frac{m_0}{m_1},\\qquad v_e=I_{\\rm sp}g_0",
+      "variables": "v_e egzoz hızı [m/s]; I_sp özgül impuls [s]; m0 başlangıç, m1 son kütle [kg]; g0=9.80665 m/s²",
+      "assumptions": "Yerçekimi/sürükleme yok; sabit I_sp; egzoz hızı sabit; tek kademe.",
+      "code": "forces.ThrustSpec.total_delta_v_ideal"
+    },
+    {
+      "id": "P03",
+      "category": "09-itti",
+      "name_tr": "Kütle akışı ve itki",
+      "name_en": "Mass flow and thrust",
+      "latex": "\\dot m=-\\frac{F}{v_e}=-\\frac{F}{I_{\\rm sp}g_0},\\qquad F=v_e|\\dot m|,\\qquad m(t)=m_0-\\dot m\\,t\\ \\ (0\\le t\\le t_b)",
+      "variables": "F [N] itki; ṁ [kg/s]; t_b yanma süresi [s]; m0 = kuru kütle + yakıt",
+      "assumptions": "Sabit itki ve I_sp; yakıt bitene kadar; yanma sonrası serbest uçuş.",
+      "code": "forces.current_mass, ThrustSpec.burn_duration"
+    },
+    {
+      "id": "P04",
+      "category": "09-itti",
+      "name_tr": "Sürekli itkili hareket denklemi",
+      "name_en": "Equation of motion with continuous thrust",
+      "latex": "\\ddot{\\vec r}=-\\frac{\\mu}{r^3}\\vec r+\\vec a_D+\\frac{F}{m(t)}\\hat u,\\qquad \\dot m=-\\frac{F}{v_e},\\qquad \\frac{F}{m(t)}=\\frac{F}{m_0-\\frac{F}{v_e}t}",
+      "variables": "u itki yönü birim vektörü; F [N]; m(t); v_e",
+      "assumptions": "Değişken kütle; sabit itki; yön programı (prograde vb.); atmosfer opsiyonel.",
+      "code": "forces.total_acceleration, simulate"
+    },
+    {
+      "id": "P05",
+      "category": "09-itti",
+      "name_tr": "Yerçekimi kaybı (tanım)",
+      "name_en": "Gravity loss (definition)",
+      "latex": "\\Delta v_{\\rm kayip}=\\int_0^{t_b} g(t)\\sin\\gamma(t)\\,dt\\ \\ (\\text{dikey bileşen});\\qquad \\Delta v_{\\rm gercek}=\\Delta v_{\\rm ideal}-\\Delta v_{\\rm kayip}-\\Delta v_{\\rm surukleme}",
+      "variables": "γ uçuş yolu açısı; t_b yanma süresi; ideal roket denklemi Δv'si",
+      "assumptions": "Tanım; yönlendirme kaybı ayrı; düşük T/W'de büyük.",
+      "code": "—"
+    },
+    {
+      "id": "P06",
+      "category": "09-itti",
+      "name_tr": "Oberth etkisi (enerji kazancı)",
+      "name_en": "Oberth effect (energy gain)",
+      "latex": "\\Delta\\varepsilon=\\vec v\\cdot\\Delta\\vec v+\\frac{1}{2}|\\Delta\\vec v|^2,\\qquad (\\Delta\\varepsilon)_{\\max}=\\left(v+\\frac{\\Delta v}{2}\\right)\\Delta v\\ \\text{prograde}",
+      "variables": "v mevcut hız; Δv itki; ε özgül enerji",
+      "assumptions": "Anlık impuls; itki hıza paralel; yüksek hızda aynı Δv daha çok enerji kazandırır.",
+      "code": "—"
+    },
+    {
+      "id": "P07",
+      "category": "09-itti",
+      "name_tr": "Düşük itkili sarmal kaçış (yaklaşık)",
+      "name_en": "Low-thrust spiral escape (approximate)",
+      "latex": "\\Delta v_{\\rm spiral}\\approx v_c\\ \\ (\\text{çok düşük sabit teğetsel itki});\\qquad \\text{süre}\\approx \\frac{v_c}{a_T}\\ \\text{mertebesi}",
+      "variables": "v_c dairesel hız; a_T teğetsel itki ivmesi",
+      "assumptions": "Çok düşük itki; dairesel yörünge varsayımı korunur; yerçekimi kaybı ihmal.",
+      "code": "—"
+    },
+    {
+      "id": "B01",
+      "category": "10-carpisma",
+      "name_tr": "Yüzeyle çarpışma koşulu",
+      "name_en": "Surface collision condition",
+      "latex": "\\text{Küre: } |\\vec r|\\le R+r_{\\rm top};\\qquad \\text{Oblate: } \\frac{x^2+y^2}{(R_e+r_{\\rm top})^2}+\\frac{z^2}{(R_p+r_{\\rm top})^2}\\le 1\\ \\ (\\text{yaklaşık ofset})",
+      "variables": "r top merkezi; r_top top yarıçapı; R_e, R_p",
+      "assumptions": "Top noktasal kütle; yüzey geometrisi; oblate ofseti yaklaşıktır.",
+      "code": "planet.Planet.altitude, simulate._clearance"
+    },
+    {
+      "id": "B02",
+      "category": "10-carpisma",
+      "name_tr": "Temas hızı ayrıştırması",
+      "name_en": "Contact velocity decomposition",
+      "latex": "\\vec u=\\vec\\Omega\\times\\vec r,\\qquad \\vec v_{\\rm rel}=\\vec v-\\vec u,\\qquad v_n=\\vec v_{\\rm rel}\\cdot\\hat n,\\qquad \\vec v_t=\\vec v_{\\rm rel}-v_n\\hat n",
+      "variables": "n dış normal (küre: r̂; oblate: ∇F/|∇F|); u yüzey hızı; v_n<0 içe doğru",
+      "assumptions": "Çarpışma anı; dönen yüzey; n yüzey normali.",
+      "code": "simulate._bounce_update, planet.surface_normal"
+    },
+    {
+      "id": "B03",
+      "category": "10-carpisma",
+      "name_tr": "Sekme — normal impuls",
+      "name_en": "Bounce — normal impulse",
+      "latex": "J_n=-(1+e_n)v_n,\\qquad v_n^+=-e_n v_n^-\\qquad (0\\le e_n\\le 1)",
+      "variables": "e_n restitüsyon katsayısı; J_n birim kütle başına normal impuls; v_n<0",
+      "assumptions": "Anlık çarpışma; noktasal kütle (spin yok); yüzey hareketli; normal yön.",
+      "code": "simulate._bounce_update"
+    },
+    {
+      "id": "B04",
+      "category": "10-carpisma",
+      "name_tr": "Sekme — teğetsel sürtünme (Coulomb)",
+      "name_en": "Bounce — tangential friction (Coulomb)",
+      "latex": "J_t=\\min\\left(|\\vec v_t|,\\ \\mu_f J_n\\right),\\qquad \\vec v_t^+=\\vec v_t\\left(1-\\frac{J_t}{|\\vec v_t|}\\right)",
+      "variables": "μ_f sürtünme katsayısı; J_t birim kütle başına teğetsel impuls; |v_t| kayma hızı",
+      "assumptions": "Kuru Coulomb sürtünmesi; statik/kayma ayrımı basitleştirilmiş; spin yok.",
+      "code": "simulate._bounce_update"
+    },
+    {
+      "id": "B05",
+      "category": "10-carpisma",
+      "name_tr": "Sekmede enerji kaybı",
+      "name_en": "Energy loss in a bounce",
+      "latex": "\\Delta\\varepsilon_{\\rm rel}=\\frac{1}{2}\\left(|\\vec v_{\\rm rel}^-|^2-|\\vec v_{\\rm rel}^+|^2\\right)=\\frac{1}{2}(1-e_n^2)v_n^2+\\frac{1}{2}\\left(|\\vec v_t|^2-|\\vec v_t^+|^2\\right)\\ge 0",
+      "variables": "Δε_rel [J/kg] yüzeye göre bağıl enerji kaybı; dönen yüzeyde inertial enerji farklı olabilir",
+      "assumptions": "Anlık çarpışma; yüzey kütlesi sonsuz (hızı değişmez); e_n≤1.",
+      "code": "simulate._bounce_update (relative_energy_loss_per_mass)"
+    },
+    {
+      "id": "B06",
+      "category": "10-carpisma",
+      "name_tr": "Sekme sonrası hız",
+      "name_en": "Post-bounce velocity",
+      "latex": "\\vec v^+=\\vec v_{\\rm rel}^++\\vec u=(v_n^+\\hat n+\\vec v_t^+)+\\vec u,\\qquad \\vec r^+=\\vec r_{\\rm yuzey}",
+      "variables": "u yüzey hızı; + sonrası; r_yuzey izdüşüm noktası",
+      "assumptions": "Anlık çarpışma; topun yüzeye gömülmediği varsayımı; konum korunur.",
+      "code": "simulate._bounce_update"
+    },
+    {
+      "id": "B07",
+      "category": "10-carpisma",
+      "name_tr": "Küçük sekme yüksekliği (düz zemin yaklaşımı)",
+      "name_en": "Small bounce height (flat-ground approximation)",
+      "latex": "h_{\\rm sekme}\\approx\\frac{(v_n^+)^2}{2g},\\qquad \\Delta t_{\\rm sekme}\\approx\\frac{2v_n^+}{g}",
+      "variables": "v_n^+ dışa doğru normal hız; g yerel çekim",
+      "assumptions": "Düz zemin; sabit g; sürükleme yok; h≪R; düşey hareket baskın.",
+      "code": "—"
+    },
+    {
+      "id": "N01",
+      "category": "11-sayisal",
+      "name_tr": "Birinci mertebe sistem",
+      "name_en": "First-order system",
+      "latex": "\\vec y=\\begin{pmatrix}\\vec r\\\\ \\vec v\\end{pmatrix},\\qquad \\dot{\\vec y}=\\begin{pmatrix}\\vec v\\\\ -\\mu\\vec r/r^3+\\vec a_{\\rm ek}(\\vec r,\\vec v,t)\\end{pmatrix}",
+      "variables": "y 6-boyutlu durum; a_ek: J2, sürükleme, itki",
+      "assumptions": "Newton mekaniği; noktasal nesne; ek kuvvetler toplanabilir.",
+      "code": "simulate._run_dop853 (rhs)"
+    },
+    {
+      "id": "N02",
+      "category": "11-sayisal",
+      "name_tr": "Klasik RK4",
+      "name_en": "Classical RK4",
+      "latex": "\\vec y_{n+1}=\\vec y_n+\\frac{h}{6}(\\vec k_1+2\\vec k_2+2\\vec k_3+\\vec k_4),\\quad \\vec k_1=f(t_n,\\vec y_n),\\ \\vec k_2=f(t_n+\\tfrac h2,\\vec y_n+\\tfrac h2\\vec k_1),\\ \\vec k_3=f(t_n+\\tfrac h2,\\vec y_n+\\tfrac h2\\vec k_2),\\ \\vec k_4=f(t_n+h,\\vec y_n+h\\vec k_3)",
+      "variables": "h adım boyu; yerel hata O(h⁵), global O(h⁴)",
+      "assumptions": "Sabit adım; düzgün f; sert problemlerde küçük h gerekir.",
+      "code": "simulate._rk4_step, _run_rk4"
+    },
+    {
+      "id": "N03",
+      "category": "11-sayisal",
+      "name_tr": "DOP853 / RK45 (gömülü adaptif)",
+      "name_en": "DOP853 / RK45 (embedded adaptive)",
+      "latex": "\\text{8(5,3) mertebe Dormand–Prince çifti};\\quad \\|\\text{hata}\\|\\le \\text{rtol}\\|y\\|+\\text{atol};\\quad h_{\\rm yeni}=h\\left(\\frac{\\text{tol}}{\\text{err}}\\right)^{1/(p+1)}",
+      "variables": "rtol bağıl; atol mutlak tolerans; p yöntem mertebesi",
+      "assumptions": "Adaptif adım; yumuşak çözümlerde verimli; olay tespiti ayrık kök bulma.",
+      "code": "simulate._run_dop853 (scipy solve_ivp DOP853)"
+    },
+    {
+      "id": "N04",
+      "category": "11-sayisal",
+      "name_tr": "Velocity Verlet (semplektik)",
+      "name_en": "Velocity Verlet (symplectic)",
+      "latex": "\\vec v_{n+1/2}=\\vec v_n+\\frac{h}{2}\\vec a(\\vec r_n,t_n),\\quad \\vec r_{n+1}=\\vec r_n+h\\vec v_{n+1/2},\\quad \\vec v_{n+1}=\\vec v_{n+1/2}+\\frac{h}{2}\\vec a(\\vec r_{n+1},t_{n+1})",
+      "variables": "h; a(r,t) yalnızca konum ve zamana bağlı (H=T(p)+V(q))",
+      "assumptions": "Semplektik; zaman-tersinir; uzun süreli enerji salınımı sınırlı; sürükleme/itki (hız-bağımlı) için doğrudan uygun değil.",
+      "code": "— (gelecek sürüm)"
+    },
+    {
+      "id": "N05",
+      "category": "11-sayisal",
+      "name_tr": "Korunum tanılama ölçütleri",
+      "name_en": "Conservation diagnostics metrics",
+      "latex": "\\delta_\\varepsilon=\\frac{\\max_i|\\varepsilon_i-\\varepsilon_0|}{|\\varepsilon_0|},\\qquad \\delta_h=\\frac{\\max_i\\|\\vec h_i-\\vec h_0\\|}{h_0},\\qquad \\delta_{h_z}=\\frac{\\max_i|h_{z,i}-h_{z,0}|}{|h_{z,0}|}",
+      "variables": "ε [J/kg]; h [m²/s]; h_z [m²/s]",
+      "assumptions": "Saf iki-cisim: δ_ε, δ_h küçük; J2: δ_ε, δ_hz küçük, δ_h büyür; sürükleme/itki: ε değişir.",
+      "code": "simulate._diagnostics"
+    },
+    {
+      "id": "N06",
+      "category": "11-sayisal",
+      "name_tr": "Boyutsuzlaştırma",
+      "name_en": "Nondimensionalization",
+      "latex": "\\tilde r=\\frac{r}{R},\\quad \\tilde t=t\\sqrt{\\frac{\\mu}{R^3}},\\quad \\tilde v=v\\sqrt{\\frac{R}{\\mu}};\\qquad \\tilde{\\ddot r}=-\\frac{\\tilde r}{\\tilde r^3}+\\dots",
+      "variables": "R referans uzunluk; μ; boyutsuz değişkenler",
+      "assumptions": "Sayısal kondisyon ve tolerans ölçekleme; aynı fizik.",
+      "code": "— (SI iç hesap; küçük cisimlerde dikkat)"
+    },
+    {
+      "id": "S01",
+      "category": "12-kucuk-gezegenler",
+      "name_tr": "Küçük kürede yüzey çekimi (yoğunlukla)",
+      "name_en": "Surface gravity of a small sphere (by density)",
+      "latex": "g=\\frac{4}{3}\\pi G\\rho R;\\qquad v_{\\rm esc}=\\sqrt{\\frac{8}{3}\\pi G\\rho}\\,R;\\qquad v_c=\\sqrt{\\frac{4}{3}\\pi G\\rho}\\,R",
+      "variables": "R [m]; ρ [kg/m³]; g [m/s²]",
+      "assumptions": "Düzgün yoğunluklu küre; kendi kütleçekimi; malzeme dayanımı hesaba katılmaz.",
+      "code": "planet.Planet.from_parameters, presets"
+    },
+    {
+      "id": "S02",
+      "category": "12-kucuk-gezegenler",
+      "name_tr": "Belirli g için gereken yoğunluk",
+      "name_en": "Density required for a given g",
+      "latex": "\\rho=\\frac{3g}{4\\pi G R}",
+      "variables": "g istenen yüzey çekimi; R [m]; ρ [kg/m³]",
+      "assumptions": "Küre; düzgün yoğunluk; örn. R=1 m, g=9.80665 → ρ≈3.51×10¹⁰ kg/m³ (fiziksel olarak ulaşılamaz).",
+      "code": "verify.py kontrol 18"
+    },
+    {
+      "id": "S03",
+      "category": "12-kucuk-gezegenler",
+      "name_tr": "Küçük cisimde dönme kırılması",
+      "name_en": "Rotational breakup of a small body",
+      "latex": "T_{\\min}=\\sqrt{\\frac{3\\pi}{G\\rho}};\\qquad \\rho=3000\\ \\mathrm{kg/m^3}\\Rightarrow T_{\\min}\\approx 2.4\\ \\mathrm{h}",
+      "variables": "T_min [s]; ρ [kg/m³]; G",
+      "assumptions": "Düzgün yoğunluklu, kendi kütleçekimiyle bağlı, akışkan/gevşek cisim; malzeme dayanımı ihmal.",
+      "code": "—"
+    },
+    {
+      "id": "S04",
+      "category": "12-kucuk-gezegenler",
+      "name_tr": "Kütle–yarıçap–yoğunluk",
+      "name_en": "Mass–radius–density",
+      "latex": "M=\\frac{4}{3}\\pi\\rho R^3\\iff R=\\left(\\frac{3M}{4\\pi\\rho}\\right)^{1/3}",
+      "variables": "M [kg]; R [m]; ρ [kg/m³]",
+      "assumptions": "Küre; ortalama yoğunluk; gerçek gezegenlerde ρ kütle/kompozisyona bağlı değişir.",
+      "code": "planet.Planet.from_parameters"
+    },
+    {
+      "id": "S05",
+      "category": "12-kucuk-gezegenler",
+      "name_tr": "Hidrostatik denge için kütleçekim basıncı (merkez, kaba)",
+      "name_en": "Central gravitational pressure (rough)",
+      "latex": "P_c\\sim \\frac{3GM^2}{8\\pi R^4}\\quad(\\text{düzgün yoğunluk mertebesi});\\qquad \\text{yuvarlaklaşma: } P_c\\gtrsim \\sigma_{\\rm akma}",
+      "variables": "P_c [Pa]; σ_akma malzeme akma dayanımı [Pa]",
+      "assumptions": "Mertebe tahmini; hidrostatik denge; sıcaklık/basınç ilişkisi hesaba katılmaz.",
+      "code": "—"
+    },
+    {
+      "id": "S06",
+      "category": "12-kucuk-gezegenler",
+      "name_tr": "Roche limiti (kısa)",
+      "name_en": "Roche limit (brief)",
+      "latex": "d_{\\rm Roche}\\approx 2.44\\,R_{\\rm ana}\\left(\\frac{\\rho_{\\rm ana}}{\\rho_{\\rm uydu}}\\right)^{1/3}\\quad(\\text{sıvı uydu; dairesel})",
+      "variables": "R_ana ana cisim yarıçapı; ρ yoğunluklar; d merkezler arası uzaklık",
+      "assumptions": "Sıvı/gevşek uydu; dairesel yörünge; katı uydu daha yakında durabilir.",
+      "code": "—"
+    },
+    {
+      "id": "U01",
+      "category": "13-donusumler",
+      "name_tr": "Dünya katı birimleri",
+      "name_en": "Earth-multiple units",
+      "latex": "\\tilde R=R/R_\\oplus,\\quad \\tilde M=M/M_\\oplus,\\quad \\tilde g=g/g_\\oplus,\\quad \\tilde v=v/\\sqrt{g_\\oplus R_\\oplus};\\qquad R_\\oplus=6371.0\\ \\mathrm{km},\\ g_\\oplus=GM_\\oplus/R_\\oplus^2\\approx 9.8203\\ \\mathrm{m/s^2}",
+      "variables": "R⊕ ortalama yarıçap; g⊕ ortalama yüzey çekimi (GM/R²); 1 km/s=1000 m/s",
+      "assumptions": "Dünya referansı; IERS 2010/WGS 84 GM⊕=3.986004418e14 m³/s² (IAU 2015 nominal yuvarlanmış 3.986004e14); G CODATA 2022.",
+      "code": "constants.earth_radii, earth_gravities"
+    },
+    {
+      "id": "U02",
+      "category": "13-donusumler",
+      "name_tr": "Açı ve zaman dönüşümleri",
+      "name_en": "Angle and time conversions",
+      "latex": "1^\\circ=\\pi/180\\ \\mathrm{rad};\\quad 1\\ \\mathrm{gün}=86400\\ \\mathrm{s};\\quad \\omega=\\frac{2\\pi}{T_{\\rm rot}}",
+      "variables": "T_rot [s] yıldızıl dönme periyodu; ω [rad/s]",
+      "assumptions": "Tanım; dönme periyodu ile açısal hız.",
+      "code": "constants.rotation_rate_from_period"
+    },
+    {
+      "id": "U03",
+      "category": "13-donusumler",
+      "name_tr": "Yörünge hızı ↔ periyot (dairesel)",
+      "name_en": "Orbital speed ↔ period (circular)",
+      "latex": "v_c=\\frac{2\\pi r}{T}=\\sqrt{\\frac{\\mu}{r}},\\qquad T=2\\pi\\sqrt{\\frac{r^3}{\\mu}}",
+      "variables": "r [m]; T [s]; μ",
+      "assumptions": "Dairesel yörünge; iki-cisim.",
+      "code": "elements.kepler_period, constants.circular_speed_point"
+    }
+  ]
+}

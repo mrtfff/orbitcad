@@ -1,0 +1,300 @@
+{
+  "method": "dop853",
+  "status": "escaped",
+  "initial_state": {
+    "r0_m": [
+      6771000.000001,
+      0.0,
+      0.0
+    ],
+    "v0_m_s": [
+      0.0,
+      0.0,
+      11500.0
+    ],
+    "meta": {
+      "latitude_deg": 0.0,
+      "longitude_deg": 0.0,
+      "altitude_platform_m": 400000.0,
+      "ball_radius_m": 0.0,
+      "r_surface_m": 6371000.0,
+      "r0_m": 6771000.000001,
+      "clearance0_m": 400000.00000100024,
+      "v_surface_m_s": 0.0,
+      "v_surface_vector_m_s": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "v_rel_m_s": 11500.0,
+      "v0_m_s": 11500.0,
+      "speed_frame": "inertial",
+      "elevation_deg": 0.0,
+      "azimuth_deg": 0.0,
+      "direction_vector": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "inclination_deg": 90.0,
+      "equatorial_rotation_boost_m_s": 0.0,
+      "initial_mass_kg": 1.0,
+      "dry_mass_kg": 1.0
+    }
+  },
+  "planet_summary": {
+    "name": "Dünya",
+    "shape": "sphere",
+    "rotation_mode": "static",
+    "R_mean_m": 6371000.0,
+    "R_mean_earth": 1.0,
+    "R_equatorial_m": 6371000.0,
+    "R_polar_m": 6371000.0,
+    "mass_kg": 5.972168494074286e+24,
+    "mass_earth": 1.0,
+    "mu_m3_s2": 398600441800000.0,
+    "g_gravitational_m_s2": 9.820250487063928,
+    "g_gravitational_earth": 1.0,
+    "density_kg_m3": 5513.414289732337,
+    "density_g_cm3": 5.513414289732337,
+    "volume_m3": 1.0832069168457536e+21,
+    "escape_speed_mean_m_s": 11186.135691389076,
+    "circular_speed_mean_m_s": 7909.792402654085,
+    "omega_rad_s": 0.0,
+    "rotation_period_s": null,
+    "rotation_period_h": null,
+    "flattening": 0.0,
+    "j2": 0.0,
+    "soi_radius_m": 924646795.104645,
+    "hill_radius_ref_m": 1496558533.586585,
+    "atmosphere": {
+      "enabled": false,
+      "rho0_kg_m3": 1.225,
+      "scale_height_m": 8500.0,
+      "top_altitude_m": 100000.0,
+      "reference": "US Standard Atmosphere 1976 (troposfer yaklaşımı)"
+    }
+  },
+  "config_summary": {
+    "method": "dop853",
+    "planet": {
+      "name": "Dünya",
+      "shape": "sphere",
+      "rotation_mode": "static",
+      "R_mean_m": 6371000.0,
+      "R_mean_earth": 1.0,
+      "R_equatorial_m": 6371000.0,
+      "R_polar_m": 6371000.0,
+      "mass_kg": 5.972168494074286e+24,
+      "mass_earth": 1.0,
+      "mu_m3_s2": 398600441800000.0,
+      "g_gravitational_m_s2": 9.820250487063928,
+      "g_gravitational_earth": 1.0,
+      "density_kg_m3": 5513.414289732337,
+      "density_g_cm3": 5.513414289732337,
+      "volume_m3": 1.0832069168457536e+21,
+      "escape_speed_mean_m_s": 11186.135691389076,
+      "circular_speed_mean_m_s": 7909.792402654085,
+      "omega_rad_s": 0.0,
+      "rotation_period_s": null,
+      "rotation_period_h": null,
+      "flattening": 0.0,
+      "j2": 0.0,
+      "soi_radius_m": 924646795.104645,
+      "hill_radius_ref_m": 1496558533.586585,
+      "atmosphere": {
+        "enabled": false,
+        "rho0_kg_m3": 1.225,
+        "scale_height_m": 8500.0,
+        "top_altitude_m": 100000.0,
+        "reference": "US Standard Atmosphere 1976 (troposfer yaklaşımı)"
+      }
+    },
+    "launch": {
+      "altitude": 400000.0,
+      "latitude_deg": 0.0,
+      "longitude_deg": 0.0,
+      "azimuth_deg": 0.0,
+      "elevation_deg": 0.0,
+      "speed": 11500.0,
+      "speed_frame": "inertial"
+    },
+    "object": {
+      "mass": 1.0,
+      "radius": 0.0,
+      "drag_coefficient": 0.47,
+      "area": null,
+      "name": "nokta test nesnesi"
+    },
+    "thrust": null,
+    "bounce": {
+      "enabled": false,
+      "restitution": 0.5,
+      "friction": 0.0
+    },
+    "atmosphere_enabled": false,
+    "use_j2": false,
+    "soi_radius_m": 40000000.0,
+    "stop_radius_m": 80000000.0,
+    "stop_active": true,
+    "duration_s": 14370.9874731617,
+    "duration_note": "unbound orbit -> stop_radius=8e+07 m, t_end=14371 s",
+    "revolutions_requested": 3.0,
+    "tolerances": {
+      "rtol": 1e-11,
+      "atol_pos": 1e-05,
+      "atol_vel": 1e-08,
+      "max_step": null,
+      "rk4_dt": null
+    }
+  },
+  "initial_elements": {
+    "mu": 398600441800000.0,
+    "r": 6771000.000001,
+    "v": 11500.0,
+    "energy": 7256229.980809167,
+    "h": 77866500000.0115,
+    "h_vec": [
+      0.0,
+      -77866500000.0115,
+      0.0
+    ],
+    "e": 1.246522221491758,
+    "e_vec": [
+      1.246522221491758,
+      0.0,
+      -0.0
+    ],
+    "a": -27466083.82412041,
+    "a_abs": 27466083.82412041,
+    "p": 15211201.961722944,
+    "rp": 6771000.000001002,
+    "ra": null,
+    "period": null,
+    "mean_motion": null,
+    "i": 1.5707963267948966,
+    "raan": 0.0,
+    "argp": 0.0,
+    "nu": 0.0,
+    "flight_path_angle": 0.0,
+    "conic": "hyperbolic",
+    "radial": false,
+    "bound": false,
+    "escapes_energy": true,
+    "rp_vec": [
+      6771000.000001002,
+      0.0,
+      -0.0
+    ],
+    "ra_vec": null,
+    "periapsis_clearance": null,
+    "ehat": [
+      1.0,
+      0.0,
+      -0.0
+    ],
+    "qhat": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "final_elements": {
+    "mu": 398600441800000.0,
+    "r": 79999999.99999999,
+    "v": 4947.471172911882,
+    "energy": 7256229.980897034,
+    "h": 77866500000.0701,
+    "h_vec": [
+      0.0,
+      -77866500000.0701,
+      0.0
+    ],
+    "e": 1.2465222214947826,
+    "e_vec": [
+      1.2465222214947826,
+      0.0,
+      2.0818902157770935e-12
+    ],
+    "a": -27466083.82378777,
+    "a_abs": 27466083.82378777,
+    "p": 15211201.961745836,
+    "rp": 6771000.000002076,
+    "ra": null,
+    "period": null,
+    "mean_motion": null,
+    "i": 1.5707963267948966,
+    "raan": 0.0,
+    "argp": 1.67015892687462e-12,
+    "nu": 2.277980242483794,
+    "flight_path_angle": 1.3727715628986839,
+    "conic": "hyperbolic",
+    "radial": false,
+    "bound": false,
+    "escapes_energy": true,
+    "rp_vec": [
+      6771000.000002076,
+      0.0,
+      1.130864609387152e-05
+    ],
+    "ra_vec": null,
+    "periapsis_clearance": null,
+    "ehat": [
+      1.0,
+      0.0,
+      1.67015892687462e-12
+    ],
+    "qhat": [
+      -1.67015892687462e-12,
+      0.0,
+      1.0
+    ]
+  },
+  "escape_definitions": {
+    "energy_threshold": {
+      "definition": "v >= v_esc  <=>  specific_energy >= 0 (Phi(inf)=0)",
+      "reached": true,
+      "time_s": 0.0,
+      "initial_energy_J_kg": 7256229.980809167
+    },
+    "soi": {
+      "definition": "r >= SOI radius (kullanici/preset tanimli)",
+      "configured_radius_m": 40000000.0,
+      "crossed": true,
+      "time_s": 5888.7459037373055
+    }
+  },
+  "events": {
+    "impact_times_s": [],
+    "impact_time_s": null,
+    "bounces": [],
+    "bounce_count": 0,
+    "energy_zero_time_s": 0.0,
+    "soi_crossing_time_s": 5888.7459037373055,
+    "stop_radius_time_s": 13685.70235535694,
+    "end_reason": "stop_radius"
+  },
+  "diagnostics": {
+    "energy_initial_J_kg": 7256229.980809167,
+    "energy_final_J_kg": 7256229.980897034,
+    "energy_change_J_kg": 8.786655962467194e-05,
+    "h_initial_m2_s": 77866500000.0115,
+    "h_final_m2_s": 77866500000.0701,
+    "hz_initial_m2_s": 0.0,
+    "hz_final_m2_s": 0.0,
+    "pure_kepler": true,
+    "energy_relative_max_deviation": 1.296386631782187e-10,
+    "h_vector_relative_max_deviation": 2.3397338990247486e-11,
+    "hz_relative_max_deviation": null,
+    "conserved_quantities_note": "Saf iki-cisim: enerji ve h vektörü korunur."
+  },
+  "multi_revolution": {
+    "period_s": null,
+    "revolutions_estimated": null,
+    "periapsis_passage_times_s": [],
+    "apoapsis_passage_times_s": [],
+    "approximate_for_perturbed": false
+  },
+  "comparisons": null,
+  "messages": []
+}

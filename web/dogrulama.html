@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrbitCAD — Doğrulama</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="doc">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="6" fill="#51d6ff"/><ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="#ff8a4c" stroke-width="1.8" transform="rotate(-24 16 16)"/><circle cx="27.2" cy="10.6" r="2.2" fill="#ffd166"/></svg>
+    </div>
+    <div><div class="brand-title">OrbitCAD</div><div class="brand-sub">gezegen yörüngesi · teknik tasarım</div></div>
+  </div>
+  <nav class="nav" aria-label="Sayfalar">
+    <a href="index.html">3B Simülasyon</a>
+    <a href="teknik.html">Teknik Çizim</a>
+    <a href="formuller.html">Formüller</a>
+    <a href="dogrulama.html" class="active">Doğrulama</a>
+  </nav>
+  <div class="top-actions">
+    <span class="badge badge-soft" id="valBrowsBadge">Tarayıcı içi kontroller</span>
+  </div>
+</header>
+
+<main class="doc-wrap">
+  <div class="doc-header">
+    <div>
+      <h1>Hesap Motoru Doğrulaması</h1>
+      <p>Aşağıdaki kontroller tarayıcıdaki JS hesap motorunu (<code>js/validation-checks.js</code>) canlı çalıştırır:
+        bilinen analitik sonuçlar, enerji/açısal momentum korunumu, dönme ve oblate (J2) etkileri, atmosferik sürükleme,
+        sekme, itki, kaçış tanımları, çok turlu yörünge ve Python aracıyla birebir karşılaştırma. Sayfayı her açtığınızda
+        yeniden hesaplanır.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 14px;">
+    <div class="val-summary">
+      <button class="btn btn-primary" id="btnRerun" type="button">⟳ Kontrolleri yeniden çalıştır</button>
+      <span class="badge badge-soft" id="valTime">—</span>
+      <span class="badge badge-soft" id="valEngine">JS motoru · çevrimdışı</span>
+      <span class="hint inline">Python tarafındaki eşdeğer doğrulama: <code>python3 arac/hesapla.py verify</code> (19 kontrol) ve
+        <code>pytest arac/tests</code> (26 test).</span>
+    </div>
+    <div class="kv-list" id="valSummary"></div>
+  </div>
+
+  <div class="val-grid" id="valGrid"></div>
+</main>
+
+<script type="module" src="js/validation.js"></script>
+</body>
+</html>

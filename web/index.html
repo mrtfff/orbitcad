@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrbitCAD — 3B Yörünge Simülatörü</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}
+  </script>
+</head>
+<body data-page="sim">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="6" fill="#51d6ff"/><ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="#ff8a4c" stroke-width="1.8" transform="rotate(-24 16 16)"/><circle cx="27.2" cy="10.6" r="2.2" fill="#ffd166"/></svg>
+    </div>
+    <div><div class="brand-title">OrbitCAD</div><div class="brand-sub">gezegen yörüngesi · teknik tasarım</div></div>
+  </div>
+  <nav class="nav" aria-label="Sayfalar">
+    <a href="index.html" class="active">3B Simülasyon</a>
+    <a href="teknik.html">Teknik Çizim</a>
+    <a href="formuller.html">Formüller</a>
+    <a href="dogrulama.html">Doğrulama</a>
+  </nav>
+  <div class="top-actions">
+    <span class="badge badge-soft" id="topBadge">JS hesap motoru · çevrimdışı</span>
+    <button class="btn btn-ghost" id="btnHelp" type="button">Yardım</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- SOL: parametre paneli -->
+  <aside class="panel panel-left" id="controls" aria-label="Parametreler">
+    <div class="panel-scroll">
+      <section class="section">
+        <div class="section-head"><h2>Senaryo</h2><span class="step">01</span></div>
+        <div class="field">
+          <label for="scenarioSelect">Hazır senaryo / örnek</label>
+          <select id="scenarioSelect"></select>
+        </div>
+        <div class="row2">
+          <button class="btn btn-secondary" id="btnLoadScenario" type="button">Yükle</button>
+          <button class="btn btn-secondary" id="btnSaveScenario" type="button">JSON indir</button>
+        </div>
+        <label class="btn btn-ghost btn-file" for="fileScenario">JSON senaryo yükle…<input type="file" id="fileScenario" accept=".json,application/json" hidden></label>
+        <p class="hint" id="scenarioDesc"></p>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Gezegen</h2><span class="step">02</span></div>
+        <div class="field">
+          <label for="planetPreset">Gezegen / uydu / gezengenek</label>
+          <select id="planetPreset"></select>
+        </div>
+        <div class="field">
+          <label for="rotationMode">Model</label>
+          <select id="rotationMode">
+            <option value="static">Sabit küre (dönmeyen, J2'siz)</option>
+            <option value="rotating">Dönen küre (şekil küre)</option>
+            <option value="rotating_oblate">Dönen + basık (oblate + J2)</option>
+            <option value="oblate_static">Basık, dönmeyen (test)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Bağlantılı parametreler <span class="label-note">(iki bağımsız, ikisi türetilir)</span></label>
+          <div class="row2">
+            <select id="paramA" aria-label="Bağımsız parametre 1">
+              <option value="R">R — yarıçap (km)</option>
+              <option value="M">M — kütle (kg)</option>
+              <option value="g">g — yüzey çekimi (m/s²)</option>
+              <option value="rho">ρ — yoğunluk (kg/m³)</option>
+            </select>
+            <select id="paramB" aria-label="Bağımsız parametre 2">
+              <option value="M">M — kütle (kg)</option>
+              <option value="R">R — yarıçap (km)</option>
+              <option value="g">g — yüzey çekimi (m/s²)</option>
+              <option value="rho">ρ — yoğunluk (kg/m³)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="planetR">R (km)</label><input id="planetR" type="number" step="any"></div>
+          <div class="field"><label for="planetM">M (kg)</label><input id="planetM" type="number" step="any"></div>
+          <div class="field"><label for="planetG">g = GM/R² (m/s²)</label><input id="planetG" type="number" step="any"></div>
+          <div class="field"><label for="planetRho">ρ (kg/m³)</label><input id="planetRho" type="number" step="any"></div>
+        </div>
+        <div class="readout" id="planetSummary"></div>
+        <div class="readout readout-warn" id="planetWarnings" hidden></div>
+
+        <details class="subdetails" open>
+          <summary>Dönme, şekil, J2</summary>
+          <div class="row2">
+            <div class="field"><label for="rotationPeriodH">Dönme periyodu (sa)</label><input id="rotationPeriodH" type="number" step="any"></div>
+            <div class="field"><label for="flattening">Basıklık f</label><input id="flattening" type="number" step="any"></div>
+            <div class="field"><label for="j2">J2</label><input id="j2" type="number" step="any"></div>
+            <div class="field"><label for="soiKm">SOI yarıçapı (km, boş = otomatik)</label><input id="soiKm" type="number" step="any" placeholder="preset / tanımsız"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="retrograde"> Retrograd dönüş (Ω &lt; 0)</label>
+          <label class="check"><input type="checkbox" id="j2Auto"> J2'yi f'den otomatik hesapla (düzgün elipsoit)</label>
+          <label class="check"><input type="checkbox" id="useJ2"> J2'yi simülasyonda uygula (oblate)</label>
+          <div class="row2"><div class="field"><label for="omegaRadS">Ω (rad/s)</label><input id="omegaRadS" type="number" step="any"></div>
+            <div class="field"><label>R_e / R_p (km)</label><div class="readout compact" id="radiiSummary">—</div></div></div>
+        </details>
+
+        <details class="subdetails">
+          <summary>Atmosfer (opsiyonel)</summary>
+          <label class="check"><input type="checkbox" id="atmoEnabled"> Atmosfer modeli açık (sürükleme)</label>
+          <div class="row3">
+            <div class="field"><label for="atmoRho0">ρ₀ (kg/m³)</label><input id="atmoRho0" type="number" step="any"></div>
+            <div class="field"><label for="atmoH">H (km)</label><input id="atmoH" type="number" step="any"></div>
+            <div class="field"><label for="atmoTop">h_top (km)</label><input id="atmoTop" type="number" step="any"></div>
+          </div>
+          <p class="hint">Üstel model: ρ(h)=ρ₀·e^(−h/H). Yüzeye kadar (~100 km) geçerli; gerçek US Standard Atmosphere değildir.</p>
+        </details>
+
+        <div class="row2 save-row">
+          <div class="field"><label for="savePlanetName">Gezegeni kaydet</label><input id="savePlanetName" type="text" placeholder="örn. Kaya Gezegenim" maxlength="40"></div>
+          <div class="field"><label>&nbsp;</label><div class="row2"><button class="btn btn-secondary" id="btnSavePlanet" type="button">Kaydet</button><button class="btn btn-ghost" id="btnDeletePlanet" type="button">Sil</button></div></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Nesne / Top</h2><span class="step">03</span></div>
+        <div class="field">
+          <label for="objectTemplate">Hazır şablon</label>
+          <select id="objectTemplate"></select>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="objRadius">Yarıçap (m)</label><input id="objRadius" type="number" step="any"></div>
+          <div class="field"><label for="objMass">Kütle (kg)</label><input id="objMass" type="number" step="any"></div>
+          <div class="field"><label for="objCd">C_D</label><input id="objCd" type="number" step="any"></div>
+          <div class="field"><label for="objArea">Kesit alanı (m², boş=πr²)</label><input id="objArea" type="number" step="any" placeholder="πr²"></div>
+        </div>
+        <div class="readout" id="objComputed"></div>
+        <p class="hint" id="objTemplateNote"></p>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Fırlatma</h2><span class="step">04</span></div>
+        <div class="row2">
+          <div class="field"><label for="launchAltitudeKm">Yükseklik (km)</label><input id="launchAltitudeKm" type="number" step="any"></div>
+          <div class="field"><label for="launchSpeedKms">Hız (km/s)</label><input id="launchSpeedKms" type="number" step="any"></div>
+          <div class="field"><label for="launchLat">Enlem (°)</label><input id="launchLat" type="number" step="any"></div>
+          <div class="field"><label for="launchLon">Boylam (°)</label><input id="launchLon" type="number" step="any"></div>
+          <div class="field"><label for="launchAz">Azimut (°, kuzeyden doğuya)</label><input id="launchAz" type="number" step="any"></div>
+          <div class="field"><label for="launchElev">Yükselti / elevation (°)</label><input id="launchElev" type="number" step="any"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="speedFrame">Hız çerçevesi</label><select id="speedFrame"><option value="surface">Yüzeye göre (dönen zemin)</option><option value="inertial">Inertial (mutlak)</option></select></div>
+          <div class="field"><label>Hızlı hız (inertial, yatay)</label><div class="row3"><button class="btn btn-mini" id="btnSpeedCirc" type="button">v_c</button><button class="btn btn-mini" id="btnSpeedEsc" type="button">v_esc</button><button class="btn btn-mini" id="btnSpeedMin" type="button">v_min</button></div></div>
+        </div>
+        <button class="btn btn-secondary btn-wide" id="btnDragLaunch" type="button" aria-pressed="false">🎯 Sürükle-bırak fırlatma (3B sahnede)</button>
+        <p class="hint">Sürükle-bırak açıkken gezegene tıklayıp sürükleyin: fırlatma noktası, azimut ve yükselti ayarlanır; bırakınca hesaplanır. Hız yukarıdaki alandan gelir.</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>İtki</h2><span class="step">05</span></div>
+        <div class="field"><label for="thrustMode">Mod</label>
+          <select id="thrustMode"><option value="none">Yok (serbest uçuş)</option><option value="impulse">İmpuls (anlık Δv, t=0)</option><option value="constant">Sürekli itki / roket</option></select></div>
+        <div id="thrustFields" hidden>
+          <div class="field"><label for="thrustDirection">Yön</label><select id="thrustDirection">
+            <option value="prograde">Prograde (hız yönü)</option><option value="retrograde">Retrograde</option>
+            <option value="radial_out">Radyal dışa</option><option value="radial_in">Radyal içe</option>
+            <option value="tangential">Teğetsel (yerey göre)</option><option value="fixed">Sabit vektör</option></select></div>
+          <div id="thrustImpulseRow" class="row2" hidden>
+            <div class="field"><label for="thrustDeltaV">Δv (m/s)</label><input id="thrustDeltaV" type="number" step="any" value="1000"></div>
+          </div>
+          <div id="thrustConstantRow" class="row2" hidden>
+            <div class="field"><label for="thrustN">İtki F (N)</label><input id="thrustN" type="number" step="any" value="10"></div>
+            <div class="field"><label for="thrustIsp">I_sp (s)</label><input id="thrustIsp" type="number" step="any" value="300"></div>
+            <div class="field"><label for="thrustPropellant">Yakıt (kg)</label><input id="thrustPropellant" type="number" step="any" value="1"></div>
+            <div class="field"><label for="thrustMaxDuration">Azami süre (s, boş=yakıt bitene kadar)</label><input id="thrustMaxDuration" type="number" step="any" placeholder="otomatik"></div>
+          </div>
+          <div id="thrustFixedRow" class="row3" hidden>
+            <div class="field"><label for="fixedX">Sabit x</label><input id="fixedX" type="number" step="any" value="0"></div>
+            <div class="field"><label for="fixedY">Sabit y</label><input id="fixedY" type="number" step="any" value="1"></div>
+            <div class="field"><label for="fixedZ">Sabit z</label><input id="fixedZ" type="number" step="any" value="0"></div>
+          </div>
+          <p class="hint" id="thrustSummary"></p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Çarpışma &amp; Sekme</h2><span class="step">06</span></div>
+        <label class="check"><input type="checkbox" id="bounceEnabled"> Sekme (bounce) açık</label>
+        <div class="row2">
+          <div class="field"><label for="restitution">Restitüsyon e_n <span id="restitutionVal" class="label-note">0.50</span></label><input id="restitution" type="range" min="0" max="1" step="0.01" value="0.5"></div>
+          <div class="field"><label for="friction">Coulomb sürtünme μ</label><input id="friction" type="number" step="any" min="0" value="0"></div>
+        </div>
+        <p class="hint">Sekme kapalıyken yüzeye çarpınca simülasyon biter. Spin (top dönüşü) bu sürümde yoktur.</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Çözüm</h2><span class="step">07</span></div>
+        <div class="row2">
+          <div class="field"><label for="method">Yöntem</label>
+            <select id="method">
+              <option value="all">Karşılaştır (RK45 + RK4 + Kepler)</option>
+              <option value="rk45">RK45 adaptif (Dormand–Prince)</option>
+              <option value="rk4">RK4 sabit adım</option>
+              <option value="kepler">Analitik Kepler (saf 2-cisim)</option>
+            </select></div>
+          <div class="field"><label for="revolutions">Tur sayısı (otomatik süre)</label><input id="revolutions" type="number" step="any" min="0.01" value="3"></div>
+          <div class="field"><label for="durationS">Süre (s, boş = otomatik)</label><input id="durationS" type="number" step="any" placeholder="otomatik"></div>
+          <div class="field"><label for="stopRadiusKm">Durdurma yarıçapı (km, boş = otomatik)</label><input id="stopRadiusKm" type="number" step="any" placeholder="SOI veya 100 R"></div>
+        </div>
+        <details class="subdetails">
+          <summary>İleri düzey sayısal</summary>
+          <div class="row2">
+            <div class="field"><label for="maxStepS">max_step (s, boş=sınırsız)</label><input id="maxStepS" type="number" step="any" placeholder="∞"></div>
+            <div class="field"><label for="rk4DtS">RK4 dt (s, boş=otomatik)</label><input id="rk4DtS" type="number" step="any" placeholder="otomatik"></div>
+            <div class="field"><label for="nSamples">Örnek sayısı</label><input id="nSamples" type="number" step="1" min="50" max="6000" value="1200"></div>
+            <div class="field"><label for="maxBounces">Azami sekme</label><input id="maxBounces" type="number" step="1" min="1" value="50"></div>
+          </div>
+        </details>
+      </section>
+    </div>
+    <div class="runbar">
+      <button class="btn btn-primary" id="btnRun" type="button"><span class="run-ico">▶</span> Hesapla <kbd>Ctrl+Enter</kbd></button>
+      <button class="btn btn-ghost" id="btnResetForm" type="button" title="Varsayılan Earth senaryosuna dön">Sıfırla</button>
+    </div>
+  </aside>
+
+  <!-- ORTA: 3B sahne -->
+  <section class="stage" aria-label="3B görünüm">
+    <div id="viewport"></div>
+    <div class="hud hud-left" id="hudLeft">
+      <div class="hud-card">
+        <div class="hud-kicker">AKTİF MODEL</div>
+        <div class="hud-title" id="hudPlanetName">—</div>
+        <div class="hud-sub" id="hudPlanetSub">—</div>
+      </div>
+    </div>
+    <div class="hud hud-right">
+      <label class="hud-select-label" for="cameraMode">Kamera</label>
+      <select id="cameraMode" class="hud-select">
+        <option value="auto">Otomatik çerçeve</option>
+        <option value="fixed">Gezegene sabit</option>
+        <option value="follow">Top takibi</option>
+        <option value="free">Serbest (orbit/pan/zoom)</option>
+      </select>
+      <button class="btn btn-ghost btn-mini" id="btnFitView" type="button" title="Kamerayı yörüngeye sığdır">Sığdır</button>
+    </div>
+    <div class="scale-hint" id="scaleHint">—</div>
+    <div class="drag-banner" id="dragBanner" hidden>🎯 Sürükle-bırak: gezegene tıklayın ve yön için sürükleyin · bırakınca hesaplanır · <kbd>Esc</kbd> iptal</div>
+    <div class="loading" id="viewportLoading" hidden><div class="spinner"></div><span>Hesaplanıyor…</span></div>
+    <div class="timeline" id="timeline">
+      <div class="timeline-row">
+        <button class="btn btn-primary btn-icon" id="btnPlay" type="button" title="Oynat / Duraklat (Boşluk)">▶</button>
+        <input type="range" id="timeSlider" min="0" max="1" step="0.0001" value="0" aria-label="Zaman">
+        <span class="time-label" id="timeLabel">0 s</span>
+      </div>
+      <div class="timeline-row timeline-sub">
+        <span class="timeline-info" id="timelineInfo">—</span>
+        <div class="timeline-controls">
+          <label class="speed-label">Hız <select id="speedSelect">
+            <option value="1">1×</option><option value="10">10×</option><option value="100">100×</option>
+            <option value="1000">1000×</option><option value="period">Tur / 8 sn</option>
+          </select></label>
+          <label class="check-inline"><input type="checkbox" id="loopCheck"> döngü</label>
+        </div>
+      </div>
+      <div class="event-chips" id="eventChips"></div>
+    </div>
+    <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  </section>
+
+  <!-- SAĞ: telemetri -->
+  <aside class="panel panel-right" aria-label="Analiz">
+    <div class="status-block" id="statusBlock">
+      <div class="status-top"><span class="status-badge" id="statusBadge">—</span><span class="status-method" id="statusMethod">—</span></div>
+      <div class="status-detail" id="statusDetail">Hesapla düğmesine basın.</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="metrics" role="tab" type="button">Göstergeler</button>
+      <button class="tab-btn" data-tab="diagnostics" role="tab" type="button">Tanılama</button>
+      <button class="tab-btn" data-tab="layers" role="tab" type="button">Katmanlar &amp; Dışa</button>
+    </div>
+    <div class="panel-scroll right-scroll">
+      <div class="tab-pane active" id="tab-metrics">
+        <div class="filter-head">
+          <button class="btn btn-ghost btn-mini" id="btnToggleFilters" type="button">Gösterge filtresi ▾</button>
+          <span class="hint inline" id="filterCount"></span>
+        </div>
+        <div class="filter-panel" id="filterPanel" hidden></div>
+        <div class="metric-grid" id="metricCards"></div>
+        <div class="readout small" id="liveOrbitLine"></div>
+      </div>
+      <div class="tab-pane" id="tab-diagnostics">
+        <h3>Olaylar</h3><div class="kv-list" id="eventsList"></div>
+        <h3>Korunum &amp; doğruluk</h3><div class="kv-list" id="diagnosticsList"></div>
+        <h3>Çok turlu</h3><div class="kv-list" id="multiRevList"></div>
+        <h3>Yöntem karşılaştırması</h3><div id="comparisonTable"></div>
+        <div id="messagesList"></div>
+      </div>
+      <div class="tab-pane" id="tab-layers">
+        <h3>Katmanlar</h3>
+        <div class="layer-list">
+          <label class="check"><input type="checkbox" id="layerPlanet" checked> Gezegen (küre/elipsoit + ızgara)</label>
+          <label class="check"><input type="checkbox" id="layerOrbit" checked> Tam yörünge (tüp)</label>
+          <label class="check"><input type="checkbox" id="layerTrail" checked> Uçulan iz (top yolu)</label>
+          <label class="check"><input type="checkbox" id="layerVelocity" checked> Hız vektörü (top)</label>
+          <label class="check"><input type="checkbox" id="layerSOI"> SOI küresi / etki alanı</label>
+          <label class="check"><input type="checkbox" id="layerApsides" checked> Periapsis / apoapsis işaretleri</label>
+          <label class="check"><input type="checkbox" id="layerGroundTrack" checked> Yer izi (dönen gezegen)</label>
+          <label class="check"><input type="checkbox" id="layerStars" checked> Yıldız alanı</label>
+        </div>
+        <h3>Dışa aktarım (CAD)</h3>
+        <div class="row2">
+          <button class="btn btn-secondary" id="btnExportPng" type="button">PNG ekran görüntüsü</button>
+          <button class="btn btn-secondary" id="btnExportGlb" type="button">GLB (glTF 2.0)</button>
+          <button class="btn btn-secondary" id="btnExportJson" type="button">Senaryo JSON</button>
+          <a class="btn btn-secondary btn-link" href="teknik.html">Teknik çizime git →</a>
+        </div>
+        <p class="hint">Teknik çizim sayfasında ölçülü SVG, PNG ve DXF R12 dışa aktarımı vardır. GLB; gezegen, yörünge tüpü ve işaretleri içerir.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<dialog id="helpDialog" class="help-dialog">
+  <div class="dialog-head"><h2>OrbitCAD — kullanım &amp; kısayollar</h2><button class="btn btn-ghost btn-mini" id="btnCloseHelp" type="button">Kapat ✕</button></div>
+  <div class="dialog-body">
+    <p><strong>Hesap motoru:</strong> Tarayıcıda çalışan JS çekirdeği; RK45 (Dormand–Prince 5(4) adaptif), sabit adım RK4 ve analitik Kepler. Gezegen modelleri: sabit küre, dönen küre, dönen + basık (J2), basık sabit. Atmosfer, impuls/sürekli itki, sekme, iki ayrı çıkış tanımı (enerji eşiği ve SOI).</p>
+    <ul>
+      <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> — Hesapla</li>
+      <li><kbd>Boşluk</kbd> — oynat / duraklat</li>
+      <li><kbd>←</kbd> / <kbd>→</kbd> — zamanda ileri/geri (toplam sürenin 1/500'ü; <kbd>Shift</kbd> ile 10 katı)</li>
+      <li><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> — kamera: otomatik / sabit / takip / serbest</li>
+      <li><kbd>Esc</kbd> — sürükle-bırak fırlatmayı iptal et</li>
+    </ul>
+    <p><strong>Gezegen girdileri:</strong> R, M, g, ρ'den iki tanesi bağımsızdır (üstteki iki açılır listeden seçilir); diğer ikisi otomatik türetilir. Kütle, yarıçap, yer çekimi, yoğunluk, dönme, basıklık, J2, atmosfer ve SOI değiştirilebilir; gezegen localStorage'a kaydedilir.</p>
+    <p><strong>Nesne:</strong> Hazır spor topu veya malzeme (ahşap, çelik, taş, osmiyum…) şablonları; yarıçap değişince malzeme yoğunluğundan kütle hesaplanır. Kütle, ağırlık ve yoğunluk anında gösterilir.</p>
+    <p><strong>Doğrulama:</strong> Sağ üstteki "Doğrulama" sayfasında 16 kontrol canlı çalışır; Python aracındaki 19 kontrol ve 26 pytest ile aynı fizik çekirdeği hedeflenir.</p>
+  </div>
+</dialog>
+
+<script type="module" src="js/app3d.js"></script>
+</body>
+</html>

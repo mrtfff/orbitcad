@@ -1,0 +1,720 @@
+{
+  "method": "dop853",
+  "status": "rest",
+  "initial_state": {
+    "r0_m": [
+      6378146.319106944,
+      0.0,
+      0.0
+    ],
+    "v0_m_s": [
+      0.0,
+      465.1017644575453,
+      0.0
+    ],
+    "meta": {
+      "latitude_deg": 0.0,
+      "longitude_deg": 0.0,
+      "altitude_platform_m": 10.0,
+      "ball_radius_m": 0.11,
+      "r_surface_m": 6378136.209105944,
+      "r0_m": 6378146.319106944,
+      "clearance0_m": 10.0000009996444,
+      "v_surface_m_s": 465.1017644575453,
+      "v_surface_vector_m_s": [
+        -0.0,
+        465.1017644575453,
+        0.0
+      ],
+      "v_rel_m_s": 0.0,
+      "v0_m_s": 465.1017644575453,
+      "speed_frame": "surface",
+      "elevation_deg": 0.0,
+      "azimuth_deg": 90.0,
+      "direction_vector": [
+        0.0,
+        1.0,
+        6.123233995736766e-17
+      ],
+      "inclination_deg": 0.0,
+      "equatorial_rotation_boost_m_s": 465.1010272246459,
+      "initial_mass_kg": 0.43,
+      "dry_mass_kg": 0.43
+    }
+  },
+  "planet_summary": {
+    "name": "Dünya",
+    "shape": "oblate",
+    "rotation_mode": "rotating_oblate",
+    "R_mean_m": 6371000.0,
+    "R_mean_earth": 1.0,
+    "R_equatorial_m": 6378136.209105944,
+    "R_polar_m": 6356751.526002842,
+    "mass_kg": 5.972168494074286e+24,
+    "mass_earth": 1.0,
+    "mu_m3_s2": 398600441800000.0,
+    "g_gravitational_m_s2": 9.820250487063928,
+    "g_gravitational_earth": 1.0,
+    "density_kg_m3": 5513.414289732337,
+    "density_g_cm3": 5.513414289732337,
+    "volume_m3": 1.0832069168457536e+21,
+    "escape_speed_mean_m_s": 11186.135691389076,
+    "circular_speed_mean_m_s": 7909.792402654085,
+    "omega_rad_s": 7.292115e-05,
+    "rotation_period_s": 86164.10063718943,
+    "rotation_period_h": 23.93447239921929,
+    "flattening": 0.0033528106647474805,
+    "j2": 0.00108262668,
+    "soi_radius_m": 924646795.104645,
+    "hill_radius_ref_m": 1496558533.586585,
+    "atmosphere": {
+      "enabled": true,
+      "rho0_kg_m3": 1.225,
+      "scale_height_m": 8500.0,
+      "top_altitude_m": 100000.0,
+      "reference": "US Standard Atmosphere 1976 (troposfer yaklaşımı)"
+    },
+    "equatorial_effective_gravity_surface_m_s2": 9.780284039269914,
+    "polar_effective_gravity_surface_m_s2": 9.832069378482709,
+    "escape_speed_surface_equator_m_s": 11182.901607164446,
+    "escape_speed_surface_pole_m_s": 11192.560867776616
+  },
+  "config_summary": {
+    "method": "dop853",
+    "planet": {
+      "name": "Dünya",
+      "shape": "oblate",
+      "rotation_mode": "rotating_oblate",
+      "R_mean_m": 6371000.0,
+      "R_mean_earth": 1.0,
+      "R_equatorial_m": 6378136.209105944,
+      "R_polar_m": 6356751.526002842,
+      "mass_kg": 5.972168494074286e+24,
+      "mass_earth": 1.0,
+      "mu_m3_s2": 398600441800000.0,
+      "g_gravitational_m_s2": 9.820250487063928,
+      "g_gravitational_earth": 1.0,
+      "density_kg_m3": 5513.414289732337,
+      "density_g_cm3": 5.513414289732337,
+      "volume_m3": 1.0832069168457536e+21,
+      "escape_speed_mean_m_s": 11186.135691389076,
+      "circular_speed_mean_m_s": 7909.792402654085,
+      "omega_rad_s": 7.292115e-05,
+      "rotation_period_s": 86164.10063718943,
+      "rotation_period_h": 23.93447239921929,
+      "flattening": 0.0033528106647474805,
+      "j2": 0.00108262668,
+      "soi_radius_m": 924646795.104645,
+      "hill_radius_ref_m": 1496558533.586585,
+      "atmosphere": {
+        "enabled": true,
+        "rho0_kg_m3": 1.225,
+        "scale_height_m": 8500.0,
+        "top_altitude_m": 100000.0,
+        "reference": "US Standard Atmosphere 1976 (troposfer yaklaşımı)"
+      },
+      "equatorial_effective_gravity_surface_m_s2": 9.780284039269914,
+      "polar_effective_gravity_surface_m_s2": 9.832069378482709,
+      "escape_speed_surface_equator_m_s": 11182.901607164446,
+      "escape_speed_surface_pole_m_s": 11192.560867776616
+    },
+    "launch": {
+      "altitude": 10.0,
+      "latitude_deg": 0.0,
+      "longitude_deg": 0.0,
+      "azimuth_deg": 90.0,
+      "elevation_deg": 0.0,
+      "speed": 0.0,
+      "speed_frame": "surface"
+    },
+    "object": {
+      "mass": 0.43,
+      "radius": 0.11,
+      "drag_coefficient": 0.47,
+      "area": null,
+      "name": "futbol topu"
+    },
+    "thrust": null,
+    "bounce": {
+      "enabled": true,
+      "restitution": 0.55,
+      "friction": 0.3
+    },
+    "atmosphere_enabled": true,
+    "use_j2": true,
+    "soi_radius_m": 924646795.104645,
+    "stop_radius_m": null,
+    "stop_active": false,
+    "duration_s": 25.0,
+    "duration_note": "",
+    "revolutions_requested": 3.0,
+    "tolerances": {
+      "rtol": 1e-11,
+      "atol_pos": 1e-05,
+      "atol_vel": 1e-08,
+      "max_step": null,
+      "rk4_dt": null
+    }
+  },
+  "initial_elements": {
+    "mu": 398600441800000.0,
+    "r": 6378146.319106944,
+    "v": 465.1017644575453,
+    "energy": -62420385.13069814,
+    "h": 2966487106.9850373,
+    "h_vec": [
+      0.0,
+      0.0,
+      2966487106.9850373
+    ],
+    "e": 0.9965385929291278,
+    "e_vec": [
+      -0.9965385929291278,
+      0.0,
+      0.0
+    ],
+    "a": 3194602.0686480394,
+    "a_abs": 3194602.0686480394,
+    "p": 22077.360768014223,
+    "rp": 11057.818189041094,
+    "ra": 6378146.319106988,
+    "period": 1796.9505803175734,
+    "mean_motion": 0.003496582140878446,
+    "i": 0.0,
+    "raan": 0.0,
+    "argp": 3.141592653589793,
+    "nu": 3.141592653589793,
+    "flight_path_angle": 0.0,
+    "conic": "elliptic",
+    "radial": false,
+    "bound": "True",
+    "escapes_energy": "False",
+    "rp_vec": [
+      -11057.818189041094,
+      0.0,
+      0.0
+    ],
+    "ra_vec": [
+      6378146.319106988,
+      -0.0,
+      -0.0
+    ],
+    "periapsis_clearance": -6367078.3909169035,
+    "ehat": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "qhat": [
+      0.0,
+      -1.0,
+      0.0
+    ]
+  },
+  "final_elements": {
+    "mu": 398600441800000.0,
+    "r": 6378136.319105945,
+    "v": 465.1010382563573,
+    "energy": -62420483.61030503,
+    "h": 2966477804.9565773,
+    "h_vec": [
+      0.0,
+      -0.0,
+      2966477804.9565773
+    ],
+    "e": 0.9965386092101198,
+    "e_vec": [
+      -0.9965385576778815,
+      -0.00032048046383482227,
+      0.0
+    ],
+    "a": 3194597.034000142,
+    "a_abs": 3194597.034000142,
+    "p": 22077.222312050115,
+    "rp": 11057.748750866587,
+    "ra": 6378136.31924941,
+    "period": 1796.9463323660123,
+    "mean_motion": 0.003496590406741091,
+    "i": 0.0,
+    "raan": 0.0,
+    "argp": 3.141914247220383,
+    "nu": 3.1415930487776413,
+    "flight_path_angle": -0.00011377506068457255,
+    "conic": "elliptic",
+    "radial": false,
+    "bound": "True",
+    "escapes_energy": "False",
+    "rp_vec": [
+      -11057.748179056785,
+      -3.556101505646173,
+      0.0
+    ],
+    "ra_vec": [
+      6378135.989428128,
+      2051.16797994907,
+      -0.0
+    ],
+    "periapsis_clearance": -6367078.460355078,
+    "ehat": [
+      -0.9999999482887688,
+      -0.00032159362504664287,
+      0.0
+    ],
+    "qhat": [
+      0.00032159362504664287,
+      -0.9999999482887688,
+      -0.0
+    ]
+  },
+  "escape_definitions": {
+    "energy_threshold": {
+      "definition": "v >= v_esc  <=>  specific_energy >= 0 (Phi(inf)=0)",
+      "reached": false,
+      "time_s": null,
+      "initial_energy_J_kg": -62420385.13069814
+    },
+    "soi": {
+      "definition": "r >= SOI radius (kullanici/preset tanimli)",
+      "configured_radius_m": 924646795.104645,
+      "crossed": false,
+      "time_s": null
+    }
+  },
+  "events": {
+    "impact_times_s": [
+      1.4913234229186234,
+      2.844499062872917,
+      3.56223602858945,
+      3.952919467751131,
+      4.16713436539532,
+      4.28484539126727,
+      4.3495723957473444,
+      4.385176727947936,
+      4.404772213826811,
+      4.415574383345901
+    ],
+    "impact_time_s": 1.4913234229186234,
+    "bounces": [
+      {
+        "applied": true,
+        "normal": [
+          0.9999999940868136,
+          0.00010874912767674977,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.05057933186455275,
+          465.1010324957433,
+          0.0
+        ],
+        "vn_before": -12.381895459075123,
+        "vn_after": 6.810042502491319,
+        "vt_before": 0.0012876990724465642,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 19.191937961566442,
+        "friction_impulse_per_mass": 0.0012876990724465642,
+        "relative_speed_before": 12.381895526034537,
+        "relative_speed_after": 6.81004250249132,
+        "relative_energy_loss_per_mass": 53.467328965947914,
+        "time_s": 1.4913234229186234,
+        "index": 0,
+        "r_impact": [
+          6378136.2813908355,
+          693.6167609061671,
+          0.0
+        ],
+        "v_before": [
+          -12.432474857759372,
+          465.100973674478,
+          0.0
+        ],
+        "v_after": [
+          6.759463130357716,
+          465.1017730819249,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.9999999784875991,
+          0.0002074242059805653,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.09647321293663476,
+          465.1010252405325,
+          0.0
+        ],
+        "vn_before": -6.432981964799865,
+        "vn_after": 3.5381400806399252,
+        "vt_before": 1.7568992504233288e-05,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 9.97112204543979,
+        "friction_impulse_per_mass": 1.7568992504233288e-05,
+        "relative_speed_before": 6.432981964823855,
+        "relative_speed_after": 3.5381400806399252,
+        "relative_energy_loss_per_mass": 14.432410864759147,
+        "time_s": 2.844499062872917,
+        "index": 1,
+        "r_impact": [
+          6378136.181896919,
+          1322.979861626356,
+          0.0
+        ],
+        "v_before": [
+          -6.529455042991847,
+          465.0997084533485,
+          0.0
+        ],
+        "v_after": [
+          3.441666791589403,
+          465.1017591364294,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.9999999662617465,
+          0.000259762402675973,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.1208157624025762,
+          465.10101955427575,
+          0.0
+        ],
+        "vn_before": -3.4818900364450776,
+        "vn_after": 1.9150395200447927,
+        "vt_before": 1.4478406834411773e-06,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 5.39692955648987,
+        "friction_impulse_per_mass": 1.4478406834411773e-06,
+        "relative_speed_before": 3.481890036445378,
+        "relative_speed_after": 1.9150395200447927,
+        "relative_energy_loss_per_mass": 4.228090931282104,
+        "time_s": 3.56223602858945,
+        "index": 2,
+        "r_impact": [
+          6378136.103918764,
+          1656.8000148458466,
+          0.0
+        ],
+        "v_before": [
+          -3.6027056817508596,
+          465.10011653799467,
+          0.0
+        ],
+        "v_after": [
+          1.7942236930321276,
+          465.1015170095427,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.9999999584555396,
+          0.0002882514861678038,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.13406606462783568,
+          465.10101592360087,
+          0.0
+        ],
+        "vn_before": -1.9059722717085,
+        "vn_after": 1.048284749439675,
+        "vt_before": 1.2883291169313677e-07,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 2.954257021148175,
+        "friction_impulse_per_mass": 1.2883291169313677e-07,
+        "relative_speed_before": 1.9059722717085041,
+        "relative_speed_after": 1.048284749439675,
+        "relative_energy_loss_per_mass": 1.266914692306937,
+        "time_s": 3.952919467751131,
+        "index": 3,
+        "r_impact": [
+          6378136.054129712,
+          1838.5072729631345,
+          0.0
+        ],
+        "v_before": [
+          -2.040038257190882,
+          465.10046665309386,
+          0.0
+        ],
+        "v_after": [
+          0.9142186412614149,
+          465.1013180932378,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.999999953830817,
+          0.00030387228198339123,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.14133131293303133,
+          465.10101377263766,
+          0.0
+        ],
+        "vn_before": -1.0467985238239184,
+        "vn_after": 0.575739188103155,
+        "vt_before": 1.1653941903338836e-08,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 1.6225377119270734,
+        "friction_impulse_per_mass": 1.1653941903338836e-08,
+        "relative_speed_before": 1.0467985238239184,
+        "relative_speed_after": 0.575739188103155,
+        "relative_energy_loss_per_mass": 0.3821557683811272,
+        "time_s": 4.16713436539532,
+        "index": 4,
+        "r_impact": [
+          6378136.024632602,
+          1938.1388380878707,
+          0.0
+        ],
+        "v_before": [
+          -1.1881297884306585,
+          465.1006956912354,
+          0.0
+        ],
+        "v_after": [
+          0.43440784858871573,
+          465.10118872381855,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.9999999511856525,
+          0.0003124559049196689,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.14532356484685513,
+          465.10101254236884,
+          0.0
+        ],
+        "vn_before": -0.5755080432573102,
+        "vn_after": 0.3165294237915206,
+        "vt_before": 1.1284558130713706e-09,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 0.8920374670488308,
+        "friction_impulse_per_mass": 1.1284558130713706e-09,
+        "relative_speed_before": 0.5755080432573102,
+        "relative_speed_after": 0.3165294237915206,
+        "relative_energy_loss_per_mass": 0.11550931586403297,
+        "time_s": 4.28484539126727,
+        "index": 5,
+        "r_impact": [
+          6378136.007761382,
+          1992.886355287254,
+          0.0
+        ],
+        "v_before": [
+          -0.7208315800114684,
+          465.10083272261085,
+          0.0
+        ],
+        "v_after": [
+          0.1712058434934882,
+          465.1011114438564,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.9999999496997317,
+          0.0003171758722834577,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.1475188265540805,
+          465.1010118512655,
+          0.0
+        ],
+        "vn_before": -0.3165190624066684,
+        "vn_after": 0.1740854843236676,
+        "vt_before": 1.70284942641577e-10,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 0.490604546730336,
+        "friction_impulse_per_mass": 1.70284942641577e-10,
+        "relative_speed_before": 0.3165190624066684,
+        "relative_speed_after": 0.1740854843236676,
+        "relative_energy_loss_per_mass": 0.03493928050729526,
+        "time_s": 4.3495723957473444,
+        "index": 6,
+        "r_impact": [
+          6378135.998283976,
+          2022.9909505552298,
+          0.0
+        ],
+        "v_before": [
+          -0.46403787303980915,
+          465.1009114592261,
+          0.0
+        ],
+        "v_after": [
+          0.02656664901304054,
+          465.1010670669809,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.9999999488728748,
+          0.0003197721809999988,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.1487263724259619,
+          465.1010114666936,
+          0.0
+        ],
+        "vn_before": -0.17413478166415022,
+        "vn_after": 0.09577412991528264,
+        "vt_before": 8.14526226958189e-11,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 0.26990891157943286,
+        "friction_impulse_per_mass": 8.14526226958189e-11,
+        "relative_speed_before": 0.17413478166415022,
+        "relative_speed_after": 0.09577412991528264,
+        "relative_energy_loss_per_mass": 0.010575119112095915,
+        "time_s": 4.385176727947936,
+        "index": 7,
+        "r_impact": [
+          6378135.993010171,
+          2039.550561475812,
+          0.0
+        ],
+        "v_before": [
+          -0.3228611451871274,
+          465.1009557833161,
+          0.0
+        ],
+        "v_after": [
+          -0.05295224740733519,
+          465.101042092596,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.9999999484149233,
+          0.00032120110629157105,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.14939096705836133,
+          465.1010112536999,
+          0.0
+        ],
+        "vn_before": -0.09587511542302296,
+        "vn_after": 0.052731313482662634,
+        "vt_before": 7.582841125991712e-11,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 0.1486064289056856,
+        "friction_impulse_per_mass": 7.582841125991712e-11,
+        "relative_speed_before": 0.09587511542302296,
+        "relative_speed_after": 0.052731313482662634,
+        "relative_energy_loss_per_mass": 0.003205723167885568,
+        "time_s": 4.404772213826811,
+        "index": 8,
+        "r_impact": [
+          6378135.990089294,
+          2048.664441775278,
+          0.0
+        ],
+        "v_before": [
+          -0.24526607753568347,
+          465.10098045858257,
+          0.0
+        ],
+        "v_after": [
+          -0.09665965629584755,
+          465.1010281910561,
+          0.0
+        ]
+      },
+      {
+        "applied": true,
+        "normal": [
+          0.9999999481616009,
+          0.0003219888128746409,
+          0.0
+        ],
+        "surface_velocity": [
+          -0.14975733020561716,
+          465.10101113587933,
+          0.0
+        ],
+        "vn_before": -0.05291689873790863,
+        "vn_after": 0.02910429430584975,
+        "vt_before": 7.317393233094668e-11,
+        "vt_after": 0.0,
+        "normal_impulse_per_mass": 0.08202119304375838,
+        "friction_impulse_per_mass": 7.317393233094668e-11,
+        "relative_speed_before": 0.05291689873790863,
+        "relative_speed_after": 0.02910429430584975,
+        "relative_energy_loss_per_mass": 0.0009765691124982785,
+        "time_s": 4.415574383345901,
+        "index": 9,
+        "r_impact": [
+          6378135.988473568,
+          2053.6885417415547,
+          0.0
+        ],
+        "v_before": [
+          -0.20267422620042203,
+          465.1009940973031,
+          0.0
+        ],
+        "v_after": [
+          -0.12065303740848743,
+          465.1010205071365,
+          0.0
+        ]
+      }
+    ],
+    "bounce_count": 10,
+    "energy_zero_time_s": null,
+    "soi_crossing_time_s": null,
+    "stop_radius_time_s": null,
+    "end_reason": "rest"
+  },
+  "diagnostics": {
+    "energy_initial_J_kg": -62420385.13069814,
+    "energy_final_J_kg": -62420483.61030503,
+    "energy_change_J_kg": -98.47960689663887,
+    "h_initial_m2_s": 2966487106.9850373,
+    "h_final_m2_s": 2966477804.9565773,
+    "hz_initial_m2_s": 2966487106.9850373,
+    "hz_final_m2_s": 2966477804.9565773,
+    "pure_kepler": false,
+    "energy_relative_max_deviation": 1.5776834237763979e-06,
+    "h_vector_relative_max_deviation": 3.1357050025780602e-06,
+    "hz_relative_max_deviation": 3.1357050025780602e-06,
+    "conserved_quantities_note": "J2: enerji ve h_z korunur; h vektörü korunmaz."
+  },
+  "multi_revolution": {
+    "period_s": 1796.9505803175734,
+    "revolutions_estimated": 0.00245725977759808,
+    "periapsis_passage_times_s": [],
+    "apoapsis_passage_times_s": [],
+    "first_periapsis_time_s": 898.4752901587883,
+    "first_apoapsis_time_s": 898.4752901587867,
+    "approximate_for_perturbed": true
+  },
+  "comparisons": null,
+  "messages": []
+}

@@ -1,0 +1,26 @@
+{
+  "planet": {
+    "preset": "earth"
+  },
+  "launch": {
+    "altitude": 10.0,
+    "latitude_deg": 0.0,
+    "azimuth_deg": 90.0,
+    "elevation_deg": 0.0,
+    "speed": 0.0,
+    "speed_frame": "surface"
+  },
+  "object": {
+    "name": "futbol topu",
+    "mass": 0.43,
+    "radius": 0.11,
+    "drag_coefficient": 0.47
+  },
+  "atmosphere_enabled": true,
+  "bounce": true,
+  "restitution": 0.55,
+  "friction": 0.3,
+  "duration_s": 25.0,
+  "method": "dop853",
+  "n_samples": 2500
+}

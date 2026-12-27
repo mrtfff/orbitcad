@@ -1,0 +1,27 @@
+{
+  "planet": {
+    "preset": "earth",
+    "rotation_mode": "static",
+    "atmosphere": {
+      "enabled": false
+    }
+  },
+  "launch": {
+    "altitude": 400000.0,
+    "latitude_deg": 0.0,
+    "azimuth_deg": 0.0,
+    "elevation_deg": 0.0,
+    "speed": 11500.0,
+    "speed_frame": "inertial"
+  },
+  "object": {
+    "name": "nokta test nesnesi",
+    "mass": 1.0,
+    "radius": 0.0
+  },
+  "atmosphere_enabled": false,
+  "stop_radius_m": 80000000.0,
+  "soi_radius_m": 40000000.0,
+  "method": "dop853",
+  "n_samples": 3000
+}

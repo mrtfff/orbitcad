@@ -1,0 +1,300 @@
+{
+  "method": "dop853",
+  "status": "impact",
+  "initial_state": {
+    "r0_m": [
+      6372000.110001,
+      0.0,
+      0.0
+    ],
+    "v0_m_s": [
+      1767.7669529663688,
+      1767.766952966369,
+      1.0824450702943667e-13
+    ],
+    "meta": {
+      "latitude_deg": 0.0,
+      "longitude_deg": 0.0,
+      "altitude_platform_m": 1000.0,
+      "ball_radius_m": 0.11,
+      "r_surface_m": 6371000.0,
+      "r0_m": 6372000.110001,
+      "clearance0_m": 1000.0000009996444,
+      "v_surface_m_s": 0.0,
+      "v_surface_vector_m_s": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "v_rel_m_s": 2500.0,
+      "v0_m_s": 2500.0,
+      "speed_frame": "inertial",
+      "elevation_deg": 45.0,
+      "azimuth_deg": 90.0,
+      "direction_vector": [
+        0.7071067811865475,
+        0.7071067811865476,
+        4.329780281177467e-17
+      ],
+      "inclination_deg": 0.0,
+      "equatorial_rotation_boost_m_s": 0.0,
+      "initial_mass_kg": 0.43,
+      "dry_mass_kg": 0.43
+    }
+  },
+  "planet_summary": {
+    "name": "Dünya",
+    "shape": "sphere",
+    "rotation_mode": "static",
+    "R_mean_m": 6371000.0,
+    "R_mean_earth": 1.0,
+    "R_equatorial_m": 6371000.0,
+    "R_polar_m": 6371000.0,
+    "mass_kg": 5.972168494074286e+24,
+    "mass_earth": 1.0,
+    "mu_m3_s2": 398600441800000.0,
+    "g_gravitational_m_s2": 9.820250487063928,
+    "g_gravitational_earth": 1.0,
+    "density_kg_m3": 5513.414289732337,
+    "density_g_cm3": 5.513414289732337,
+    "volume_m3": 1.0832069168457536e+21,
+    "escape_speed_mean_m_s": 11186.135691389076,
+    "circular_speed_mean_m_s": 7909.792402654085,
+    "omega_rad_s": 0.0,
+    "rotation_period_s": null,
+    "rotation_period_h": null,
+    "flattening": 0.0,
+    "j2": 0.0,
+    "soi_radius_m": 924646795.104645,
+    "hill_radius_ref_m": 1496558533.586585,
+    "atmosphere": {
+      "enabled": true,
+      "rho0_kg_m3": 1.225,
+      "scale_height_m": 8500.0,
+      "top_altitude_m": 100000.0,
+      "reference": "US Standard Atmosphere 1976 (troposfer yaklaşımı)"
+    }
+  },
+  "config_summary": {
+    "method": "dop853",
+    "planet": {
+      "name": "Dünya",
+      "shape": "sphere",
+      "rotation_mode": "static",
+      "R_mean_m": 6371000.0,
+      "R_mean_earth": 1.0,
+      "R_equatorial_m": 6371000.0,
+      "R_polar_m": 6371000.0,
+      "mass_kg": 5.972168494074286e+24,
+      "mass_earth": 1.0,
+      "mu_m3_s2": 398600441800000.0,
+      "g_gravitational_m_s2": 9.820250487063928,
+      "g_gravitational_earth": 1.0,
+      "density_kg_m3": 5513.414289732337,
+      "density_g_cm3": 5.513414289732337,
+      "volume_m3": 1.0832069168457536e+21,
+      "escape_speed_mean_m_s": 11186.135691389076,
+      "circular_speed_mean_m_s": 7909.792402654085,
+      "omega_rad_s": 0.0,
+      "rotation_period_s": null,
+      "rotation_period_h": null,
+      "flattening": 0.0,
+      "j2": 0.0,
+      "soi_radius_m": 924646795.104645,
+      "hill_radius_ref_m": 1496558533.586585,
+      "atmosphere": {
+        "enabled": true,
+        "rho0_kg_m3": 1.225,
+        "scale_height_m": 8500.0,
+        "top_altitude_m": 100000.0,
+        "reference": "US Standard Atmosphere 1976 (troposfer yaklaşımı)"
+      }
+    },
+    "launch": {
+      "altitude": 1000.0,
+      "latitude_deg": 0.0,
+      "longitude_deg": 0.0,
+      "azimuth_deg": 90.0,
+      "elevation_deg": 45.0,
+      "speed": 2500.0,
+      "speed_frame": "inertial"
+    },
+    "object": {
+      "mass": 0.43,
+      "radius": 0.11,
+      "drag_coefficient": 0.47,
+      "area": null,
+      "name": "top"
+    },
+    "thrust": null,
+    "bounce": {
+      "enabled": false,
+      "restitution": 0.5,
+      "friction": 0.0
+    },
+    "atmosphere_enabled": true,
+    "use_j2": false,
+    "soi_radius_m": 924646795.104645,
+    "stop_radius_m": null,
+    "stop_active": false,
+    "duration_s": 600.0,
+    "duration_note": "",
+    "revolutions_requested": 3.0,
+    "tolerances": {
+      "rtol": 1e-11,
+      "atol_pos": 1e-05,
+      "atol_vel": 1e-08,
+      "max_step": null,
+      "rk4_dt": null
+    }
+  },
+  "initial_elements": {
+    "mu": 398600441800000.0,
+    "r": 6372000.110001,
+    "v": 2500.0,
+    "energy": -59429996.0638556,
+    "h": 11264211218.757835,
+    "h_vec": [
+      0.0,
+      -6.897340106985744e-07,
+      11264211218.757835
+    ],
+    "e": 0.9513564676670014,
+    "e_vec": [
+      -0.9500439581706627,
+      -0.04995604182933729,
+      -3.0589253362184598e-18
+    ],
+    "a": 3353529.0947328736,
+    "a_abs": 3353529.0947328736,
+    "p": 318319.9040317518,
+    "rp": 163127.5009492899,
+    "ra": 6543930.688516457,
+    "period": 1932.698449969635,
+    "mean_motion": 0.0032509910210143248,
+    "i": 0.0,
+    "raan": 0.0,
+    "argp": 3.1941271447597765,
+    "nu": 3.0890581624198097,
+    "flight_path_angle": 0.7853981633974483,
+    "conic": "elliptic",
+    "radial": false,
+    "bound": true,
+    "escapes_energy": false,
+    "rp_vec": [
+      -162902.44714308096,
+      -8565.878866543231,
+      -5.245088067898062e-13
+    ],
+    "ra_vec": [
+      6534902.557144077,
+      343623.9583312933,
+      2.104089903403809e-11
+    ],
+    "periapsis_clearance": null,
+    "ehat": [
+      -0.9986203809602962,
+      -0.05251032975246788,
+      -3.2153303626765903e-18
+    ],
+    "qhat": [
+      0.05251032975246788,
+      -0.9986203809602962,
+      -6.114786265531685e-17
+    ]
+  },
+  "final_elements": {
+    "mu": 398600441800000.0,
+    "r": 6371000.11,
+    "v": 19.666679909392876,
+    "energy": -62564621.38370742,
+    "h": 0.0001000984839265584,
+    "h_vec": [
+      -6.162975822039155e-33,
+      -6.129264147866235e-21,
+      0.0001000984839265584
+    ],
+    "e": 1.0,
+    "e_vec": [
+      -0.9999999995151394,
+      -3.1140349856813486e-05,
+      -1.906796488823769e-21
+    ],
+    "a": 3185509.901477645,
+    "a_abs": 3185509.901477645,
+    "p": 0.0,
+    "rp": 0.0,
+    "ra": null,
+    "period": null,
+    "mean_motion": null,
+    "i": 0.0,
+    "raan": 0.0,
+    "argp": 0.0,
+    "nu": 3.141592653589793,
+    "flight_path_angle": -1.5707963267948966,
+    "conic": "radial",
+    "radial": true,
+    "bound": true,
+    "escapes_energy": false,
+    "rp_vec": null,
+    "ra_vec": null,
+    "periapsis_clearance": null,
+    "ehat": [
+      -0.9999999995151394,
+      -3.1140349856813486e-05,
+      -1.906796488823769e-21
+    ],
+    "qhat": null
+  },
+  "escape_definitions": {
+    "energy_threshold": {
+      "definition": "v >= v_esc  <=>  specific_energy >= 0 (Phi(inf)=0)",
+      "reached": false,
+      "time_s": null,
+      "initial_energy_J_kg": -59429996.0638556
+    },
+    "soi": {
+      "definition": "r >= SOI radius (kullanici/preset tanimli)",
+      "configured_radius_m": 924646795.104645,
+      "crossed": false,
+      "time_s": null
+    }
+  },
+  "events": {
+    "impact_times_s": [
+      60.43535177959258
+    ],
+    "impact_time_s": 60.43535177959258,
+    "bounces": [],
+    "bounce_count": 0,
+    "energy_zero_time_s": null,
+    "soi_crossing_time_s": null,
+    "stop_radius_time_s": null,
+    "end_reason": "impact"
+  },
+  "diagnostics": {
+    "energy_initial_J_kg": -59429996.0638556,
+    "energy_final_J_kg": -62564621.38370742,
+    "energy_change_J_kg": -3134625.3198518157,
+    "h_initial_m2_s": 11264211218.757835,
+    "h_final_m2_s": 0.0001000984839265584,
+    "hz_initial_m2_s": 11264211218.757835,
+    "hz_final_m2_s": 0.0001000984839265584,
+    "pure_kepler": false,
+    "energy_relative_max_deviation": 0.05274483472090024,
+    "h_vector_relative_max_deviation": 0.9999999999999912,
+    "hz_relative_max_deviation": 0.9999999999999912,
+    "conserved_quantities_note": "Atmosfer sürüklemesi: enerji ve açısal momentum korunmaz."
+  },
+  "multi_revolution": {
+    "period_s": 1932.698449969635,
+    "revolutions_estimated": 0.03126993338280066,
+    "periapsis_passage_times_s": [],
+    "apoapsis_passage_times_s": [],
+    "first_periapsis_time_s": 1162.561178647347,
+    "first_apoapsis_time_s": 196.21195366252942,
+    "approximate_for_perturbed": true
+  },
+  "comparisons": null,
+  "messages": []
+}

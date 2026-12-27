@@ -1,0 +1,371 @@
+{
+  "method": "all",
+  "status": "orbiting",
+  "initial_state": {
+    "r0_m": [
+      1837400.000001,
+      0.0,
+      0.0
+    ],
+    "v0_m_s": [
+      0.0,
+      0.0,
+      1633.082766719541
+    ],
+    "meta": {
+      "latitude_deg": 0.0,
+      "longitude_deg": 0.0,
+      "altitude_platform_m": 100000.0,
+      "ball_radius_m": 0.0,
+      "r_surface_m": 1737400.0,
+      "r0_m": 1837400.000001,
+      "clearance0_m": 100000.00000100001,
+      "v_surface_m_s": 4.890607580002661,
+      "v_surface_vector_m_s": [
+        -0.0,
+        4.890607580002661,
+        0.0
+      ],
+      "v_rel_m_s": 1633.082766719541,
+      "v0_m_s": 1633.082766719541,
+      "speed_frame": "inertial",
+      "elevation_deg": 0.0,
+      "azimuth_deg": 0.0,
+      "direction_vector": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "inclination_deg": 90.0,
+      "equatorial_rotation_boost_m_s": 4.6244375799999995,
+      "initial_mass_kg": 1.0,
+      "dry_mass_kg": 1.0
+    }
+  },
+  "planet_summary": {
+    "name": "Ay",
+    "shape": "sphere",
+    "rotation_mode": "rotating_sphere",
+    "R_mean_m": 1737400.0,
+    "R_mean_earth": 0.2727044420028253,
+    "R_equatorial_m": 1737400.0,
+    "R_polar_m": 1737400.0,
+    "mass_kg": 7.346e+22,
+    "mass_earth": 0.012300389728268484,
+    "mu_m3_s2": 4902940780000.0,
+    "g_gravitational_m_s2": 1.6242654756205575,
+    "g_gravitational_earth": 0.1653995972669107,
+    "density_kg_m3": 3343.9737775811936,
+    "density_g_cm3": 3.3439737775811937,
+    "volume_m3": 2.1967875613287866e+19,
+    "escape_speed_mean_m_s": 2375.709930670475,
+    "circular_speed_mean_m_s": 1679.8806021093155,
+    "omega_rad_s": 2.6617e-06,
+    "rotation_period_s": 2360591.091099518,
+    "rotation_period_h": 655.7197475276439,
+    "flattening": 0.0,
+    "j2": 0.0,
+    "soi_radius_m": 66183682.48010923,
+    "hill_radius_ref_m": 61524664.113552764,
+    "atmosphere": {
+      "enabled": false,
+      "rho0_kg_m3": 1.225,
+      "scale_height_m": 8500.0,
+      "top_altitude_m": 100000.0,
+      "reference": ""
+    },
+    "equatorial_effective_gravity_surface_m_s2": 1.6242531667550508,
+    "polar_effective_gravity_surface_m_s2": 1.6242654756205575
+  },
+  "config_summary": {
+    "method": "all",
+    "planet": {
+      "name": "Ay",
+      "shape": "sphere",
+      "rotation_mode": "rotating_sphere",
+      "R_mean_m": 1737400.0,
+      "R_mean_earth": 0.2727044420028253,
+      "R_equatorial_m": 1737400.0,
+      "R_polar_m": 1737400.0,
+      "mass_kg": 7.346e+22,
+      "mass_earth": 0.012300389728268484,
+      "mu_m3_s2": 4902940780000.0,
+      "g_gravitational_m_s2": 1.6242654756205575,
+      "g_gravitational_earth": 0.1653995972669107,
+      "density_kg_m3": 3343.9737775811936,
+      "density_g_cm3": 3.3439737775811937,
+      "volume_m3": 2.1967875613287866e+19,
+      "escape_speed_mean_m_s": 2375.709930670475,
+      "circular_speed_mean_m_s": 1679.8806021093155,
+      "omega_rad_s": 2.6617e-06,
+      "rotation_period_s": 2360591.091099518,
+      "rotation_period_h": 655.7197475276439,
+      "flattening": 0.0,
+      "j2": 0.0,
+      "soi_radius_m": 66183682.48010923,
+      "hill_radius_ref_m": 61524664.113552764,
+      "atmosphere": {
+        "enabled": false,
+        "rho0_kg_m3": 1.225,
+        "scale_height_m": 8500.0,
+        "top_altitude_m": 100000.0,
+        "reference": ""
+      },
+      "equatorial_effective_gravity_surface_m_s2": 1.6242531667550508,
+      "polar_effective_gravity_surface_m_s2": 1.6242654756205575
+    },
+    "launch": {
+      "altitude": 100000.0,
+      "latitude_deg": 0.0,
+      "longitude_deg": 0.0,
+      "azimuth_deg": 0.0,
+      "elevation_deg": 0.0,
+      "speed": 1633.082766719541,
+      "speed_frame": "inertial"
+    },
+    "object": {
+      "mass": 1.0,
+      "radius": 0.0,
+      "drag_coefficient": 0.47,
+      "area": null,
+      "name": "nokta test nesnesi"
+    },
+    "thrust": null,
+    "bounce": {
+      "enabled": false,
+      "restitution": 0.5,
+      "friction": 0.0
+    },
+    "atmosphere_enabled": false,
+    "use_j2": false,
+    "soi_radius_m": 66183682.48010923,
+    "stop_radius_m": null,
+    "stop_active": false,
+    "duration_s": 14123.179720379652,
+    "duration_note": "duration = revolutions * period = 2.0 * 7061.59 s",
+    "revolutions_requested": 2.0,
+    "tolerances": {
+      "rtol": 1e-11,
+      "atol_pos": 1e-05,
+      "atol_vel": 1e-08,
+      "max_step": null,
+      "rk4_dt": null
+    }
+  },
+  "initial_elements": {
+    "mu": 4902940780000.0,
+    "r": 1837400.000001,
+    "v": 1633.082766719541,
+    "energy": -1334932.6493944332,
+    "h": 3000626275.572118,
+    "h_vec": [
+      0.0,
+      -3000626275.572118,
+      0.0
+    ],
+    "e": 0.0005445140206923327,
+    "e_vec": [
+      -0.0005445140206923327,
+      0.0,
+      -0.0
+    ],
+    "a": 1836400.0544237662,
+    "a_abs": 1836400.0544237662,
+    "p": 1836399.5099393795,
+    "rp": 1835400.1088465324,
+    "ra": 1837400.0000010002,
+    "period": 7061.589860189826,
+    "mean_motion": 0.0008897692207531698,
+    "i": 1.5707963267948966,
+    "raan": 0.0,
+    "argp": 3.141592653589793,
+    "nu": 3.141592653589793,
+    "flight_path_angle": 0.0,
+    "conic": "elliptic",
+    "radial": false,
+    "bound": true,
+    "escapes_energy": false,
+    "rp_vec": [
+      -1835400.1088465324,
+      0.0,
+      -0.0
+    ],
+    "ra_vec": [
+      1837400.0000010002,
+      -0.0,
+      0.0
+    ],
+    "periapsis_clearance": null,
+    "ehat": [
+      -1.0,
+      0.0,
+      -0.0
+    ],
+    "qhat": [
+      0.0,
+      0.0,
+      -1.0
+    ]
+  },
+  "final_elements": {
+    "mu": 4902940780000.0,
+    "r": 1837399.9999986978,
+    "v": 1633.082766720651,
+    "energy": -1334932.649395964,
+    "h": 3000626275.570398,
+    "h_vec": [
+      0.0,
+      -3000626275.570398,
+      0.0
+    ],
+    "e": 0.0005445140205857513,
+    "e_vec": [
+      -0.0005445140205857513,
+      0.0,
+      2.398208804151425e-13
+    ],
+    "a": 1836400.0544216607,
+    "a_abs": 1836400.0544216607,
+    "p": 1836399.5099372743,
+    "rp": 1835400.1088446237,
+    "ra": 1837399.9999986978,
+    "period": 7061.589860177681,
+    "mean_motion": 0.0008897692207546999,
+    "i": 1.5707963267948966,
+    "raan": 0.0,
+    "argp": 3.1415926531493623,
+    "nu": 3.141592653952507,
+    "flight_path_angle": -1.9761039081209166e-13,
+    "conic": "elliptic",
+    "radial": false,
+    "bound": true,
+    "escapes_energy": false,
+    "rp_vec": [
+      -1835400.1088446237,
+      0.0,
+      0.0008083671923519323
+    ],
+    "ra_vec": [
+      1837399.9999986978,
+      -0.0,
+      -0.0008092480065076239
+    ],
+    "periapsis_clearance": null,
+    "ehat": [
+      -1.0,
+      0.0,
+      4.404310474084018e-10
+    ],
+    "qhat": [
+      -4.404310474084018e-10,
+      -0.0,
+      -1.0
+    ]
+  },
+  "escape_definitions": {
+    "energy_threshold": {
+      "definition": "v >= v_esc  <=>  specific_energy >= 0 (Phi(inf)=0)",
+      "reached": false,
+      "time_s": null,
+      "initial_energy_J_kg": -1334932.6493944332
+    },
+    "soi": {
+      "definition": "r >= SOI radius (kullanici/preset tanimli)",
+      "configured_radius_m": 66183682.48010923,
+      "crossed": false,
+      "time_s": null
+    }
+  },
+  "events": {
+    "impact_times_s": [],
+    "impact_time_s": null,
+    "bounces": [],
+    "bounce_count": 0,
+    "energy_zero_time_s": null,
+    "soi_crossing_time_s": null,
+    "stop_radius_time_s": null,
+    "end_reason": "time_end"
+  },
+  "diagnostics": {
+    "energy_initial_J_kg": -1334932.6493944332,
+    "energy_final_J_kg": -1334932.649395964,
+    "energy_change_J_kg": -1.5308614820241928e-06,
+    "h_initial_m2_s": 3000626275.572118,
+    "h_final_m2_s": 3000626275.570398,
+    "hz_initial_m2_s": 0.0,
+    "hz_final_m2_s": 0.0,
+    "pure_kepler": true,
+    "energy_relative_max_deviation": 4.087875191535803e-11,
+    "h_vector_relative_max_deviation": 2.044934303501468e-11,
+    "hz_relative_max_deviation": null,
+    "conserved_quantities_note": "Saf iki-cisim: enerji ve h vektörü korunur."
+  },
+  "multi_revolution": {
+    "period_s": 7061.589860189826,
+    "revolutions_estimated": 2.0,
+    "periapsis_passage_times_s": [
+      3530.794930094913,
+      10592.38479028474
+    ],
+    "apoapsis_passage_times_s": [
+      3530.794930094913,
+      10592.38479028474
+    ],
+    "first_periapsis_time_s": 3530.794930094913,
+    "first_apoapsis_time_s": 3530.794930094913,
+    "approximate_for_perturbed": false
+  },
+  "comparisons": {
+    "rk4_vs_dop853": {
+      "common_interval_s": [
+        0.0,
+        14123.179720379652
+      ],
+      "n_points": 1200,
+      "position_max_abs_diff_m": 2.268012096088959,
+      "position_rms_diff_m": 1.6538579836187748,
+      "position_max_rel_diff": 1.235030855902672e-06,
+      "velocity_max_abs_diff_m_s": 0.002020178663924282,
+      "velocity_rms_diff_m_s": 0.001471538173934335,
+      "velocity_max_rel_diff": 1.2363611044484475e-06,
+      "final_position_diff_m": 0.0001956642153854931,
+      "final_velocity_diff_m_s": 1.7353630806588247e-07,
+      "rk4_dt_s": 3.530794930094913,
+      "rk4_steps": 4000,
+      "rk4_end_reason": "time_end"
+    },
+    "kepler_vs_dop853": {
+      "common_interval_s": [
+        0.0,
+        14123.179720379652
+      ],
+      "n_points": 1200,
+      "position_max_abs_diff_m": 0.00015085875967070638,
+      "position_rms_diff_m": 8.976240602292244e-05,
+      "position_max_rel_diff": 8.214913112618987e-11,
+      "velocity_max_abs_diff_m_s": 1.2783349828242745e-07,
+      "velocity_rms_diff_m_s": 7.697130507978403e-08,
+      "velocity_max_rel_diff": 7.823484523613706e-11,
+      "final_position_diff_m": 0.00014281586914342422,
+      "final_velocity_diff_m_s": 1.2660053087668908e-07,
+      "kepler_end_reason": "time_end",
+      "kepler_impact_time_s": null
+    },
+    "rk4_vs_kepler": {
+      "common_interval_s": [
+        0.0,
+        14123.179720379652
+      ],
+      "n_points": 1200,
+      "position_max_abs_diff_m": 2.268002765338109,
+      "position_rms_diff_m": 1.65385023818296,
+      "position_max_rel_diff": 1.2350257749103045e-06,
+      "velocity_max_abs_diff_m_s": 0.002020188064223625,
+      "velocity_rms_diff_m_s": 0.0014715429899512353,
+      "velocity_max_rel_diff": 1.2363668574824002e-06,
+      "final_position_diff_m": 5.285606315742013e-05,
+      "final_velocity_diff_m_s": 4.6937789548943765e-08
+    }
+  },
+  "messages": []
+}

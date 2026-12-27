@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrbitCAD — Formüller</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body data-page="doc">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="6" fill="#51d6ff"/><ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="#ff8a4c" stroke-width="1.8" transform="rotate(-24 16 16)"/><circle cx="27.2" cy="10.6" r="2.2" fill="#ffd166"/></svg>
+    </div>
+    <div><div class="brand-title">OrbitCAD</div><div class="brand-sub">gezegen yörüngesi · teknik tasarım</div></div>
+  </div>
+  <nav class="nav" aria-label="Sayfalar">
+    <a href="index.html">3B Simülasyon</a>
+    <a href="teknik.html">Teknik Çizim</a>
+    <a href="formuller.html" class="active">Formüller</a>
+    <a href="dogrulama.html">Doğrulama</a>
+  </nav>
+  <div class="top-actions">
+    <span class="badge badge-soft" id="formulaCountBadge">Formül havuzu</span>
+  </div>
+</header>
+
+<main class="doc-wrap">
+  <div class="doc-header">
+    <div>
+      <h1>Formül Kütüphanesi</h1>
+      <p>OrbitCAD hesap motorundaki tüm bağıntılar: tanımlar, varsayımlar ve Python/JS koddaki karşılıkları.
+        Arama yapabilir, kategoriye göre süzebilir, Türkçe/İngilizce adları değiştirebilirsiniz.
+        Formüller sayfa açılırken yerel KaTeX ile dizilir (çevrimdışı çalışır).</p>
+    </div>
+  </div>
+
+  <div class="formula-controls">
+    <input type="search" id="formulaSearch" placeholder="Ara: ad, id, LaTeX, değişken, kod… (ör. J2, kaçış, vis-viva)" aria-label="Formül ara" autocomplete="off">
+    <div class="btn-group" role="group" aria-label="Dil">
+      <button type="button" id="langTr" class="active">TR</button>
+      <button type="button" id="langEn">EN</button>
+    </div>
+    <span class="hint inline" id="formulaResultCount"></span>
+  </div>
+  <div class="chips" id="categoryChips" role="group" aria-label="Kategoriler"></div>
+  <div class="formula-grid" id="formulaGrid"></div>
+  <div class="empty" id="formulaEmpty" hidden>Bu aramaya uyan formül yok. Arama metnini kısaltmayı veya kategori süzgecini “Tümü” yapmayı deneyin.</div>
+</main>
+
+<script type="module" src="js/formulas.js"></script>
+</body>
+</html>
