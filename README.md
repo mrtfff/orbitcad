@@ -1,5 +1,7 @@
 # Gezegen Yörüngesi Araştırma + Hesap Aracı / Planetary Orbit Research + Calculation Tool
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+
 Gezegen etrafında fırlatılan bir nesnenin (topun) hareketini **sıfırdan türetmeli** olarak inceleyen iki dilli (TR/EN) dokümantasyon, 15 araştırma notu, 114 formüllük makine okunabilir kayıt; çalışan bir Python hesap + grafik aracı (`orbit_tool`) ve **OrbitCAD** web/CAD uygulaması (`web/`: Three.js 3B simülasyon, 2B teknik çizim, formül kütüphanesi, doğrulama).
 
 > Durum (2026-12-27): 15 araştırma notu (toplam ~15.500 satır), iki dilli dokümantasyon (01–09), 114 formüllük kayıt, Python hesap + grafik aracı (19/19 doğrulama, 26 pytest), teknik SVG + DXF R12 çıktısı ve **web/CAD uygulaması** tamamlandı. Web: 12 hazır senaryo, 23 gezegen preseti, 21 nesne şablonu, 3B viewport (katmanlar, 4 kamera modu, sürükle-bırak fırlatma, PNG/GLB/JSON), 2B teknik çizim (SVG/PNG/DXF), 114 formül (KaTeX), 16 tarayıcı içi doğrulama; JS birim testleri 14/14, Playwright uçtan uca 144/144. Sıradaki aşama: ek CAD yetenekleri (STEP/STL/3MF, ölçüm araçları, gelişmiş ölçülendirme).
@@ -88,3 +90,9 @@ Ayrıntılar, sayfa sayfa özellikler ve dosya haritası: [`web/README.md`](web/
 ## Kapsam sınırları
 
 Saf 2-cisim Newton (üçüncü cisim, gelgit, relativistik düzeltmeler yok); gezegen modelleri J2'de kesilir; atmosfer tek katmanlı üstel; sekmede topun dönüşü (spin) yok; "g" gravitasyonel $GM/R^2$ olarak bağlantılı parametredir, etkin yüzey çekimi ayrıca raporlanır. Ayrıntılar ve gerekçeler `dokuman/tr/01-...`, `05-...`, `07-...` bölümlerindedir.
+
+## Lisans
+
+Bu proje **MIT + No Capture License (MITNC-1.1)** ile lisanslanır ([`LICENSE`](LICENSE)). `NC`, "NonCommercial" değil **No Capture** demektir: ticari kullanım, fork ve yeniden satış, *Excluded Party* tanımına girmeyen herkes için MIT benzeri koşullarla serbesttir; lisans, kamuya açık çalışmalarla eğitilip araştırmayı kısıtlayan veya öncü modellerini ayrıcalıklı gruplara kapatan AI laboratuvarlarına hiçbir hak tanımaz. Lisans metni kaynak-erişilebilir (source-available) olup OSI onaylı açık kaynak değildir. Özgün lisans: [`the-shop/mitnc` v1.1](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE).
+
+Üçüncü taraf bileşenler kendi lisanslarını korur: `web/vendor/three` (Three.js, MIT — `web/vendor/three/LICENSE`) ve `web/vendor/katex` (KaTeX, MIT — `web/vendor/katex/LICENSE`).
