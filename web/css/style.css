@@ -400,7 +400,21 @@ body[data-page="doc"] { min-height: 100vh; overflow-y: auto; background: radial-
   .hud-left { top: 8px; left: 8px; max-width: 200px; }
   .hud-card { padding: 7px 9px; }
   .hud-title { font-size: 13px; }
-  .hud-right { top: 94px; left: 8px; right: auto; justify-content: flex-start; }
+  .hud-right { top: 124px; left: 8px; right: auto; justify-content: flex-start; }
   .hud-select-label { display: none; }
+  .scale-hint { display: none; }
   .drag-banner { top: auto; bottom: 170px; font-size: 11px; white-space: normal; border-radius: 12px; text-align: center; }
+}
+
+/* Zaman çubuğu: hızlı tur sayısı + dönme hızı + HUD dönme satırı */
+.timeline-controls { flex-wrap: wrap; row-gap: 4px; }
+.speed-label input[type="number"] {
+  width: 60px !important; padding: 3px 5px !important; font-size: 11.5px !important; text-align: center;
+  border-radius: 6px; background: #0a1324;
+}
+.rev-label { color: var(--text-2); font-size: 11.5px; }
+.hud-rotation { color: #9fd4ff; }
+@media (max-width: 560px) {
+  .timeline-controls { gap: 6px; }
+  .speed-label input[type="number"] { width: 52px !important; }
 }

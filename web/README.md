@@ -16,7 +16,7 @@ python3 -m http.server 8080
 
 | Sayfa | İçerik |
 |---|---|
-| `index.html` — **3B Simülasyon** | Three.js 0.188 3B viewport: gezegen (küre / oblate elipsoit, ekvator, eksen), yörünge tüpü + iz, top, hız vektörü, periapsis/apoapsis, SOI küresi, yer izi, olay işaretleri, yıldız alanı; parametre paneli; zaman çubuğu ve oynatma; kamera modları; filtreli göstergeler; tanılama/karşılaştırma; dışa aktarım |
+| `index.html` — **3B Simülasyon** | Three.js 0.188 3B viewport: gezegen (küre / oblate elipsoit; **dönen prosedürel yüzey dokusu** — kıtalar, kraterler, gaz bantları; ekvator, eksen), **tüm hesaplanan turları kapsayan** yörünge tüpü + uçulan iz, top, hız vektörü, periapsis/apoapsis, SOI küresi, yer izi, olay işaretleri, yıldız alanı; parametre paneli; zaman çubuğu, **hızlı Tur sayısı** ve oynatma; kamera modları; filtreli göstergeler; tanılama/karşılaştırma; dışa aktarım |
 | `teknik.html` — **Teknik Çizim (2B CAD)** | Yörünge düzlemi izdüşümü: ızgara, gezegen (oblate ise elips), yörünge, başlangıç/bitiş/çarpışma/SOI işaretleri, P/A etiketleri, `2a` ölçüsü, ölçek çubuğu, antet bloğu; 7 katman aç/kapa; **SVG, PNG (1600×1052), DXF R12** indirme; yazdırma |
 | `formuller.html` — **Formüller** | 114 formül, 13 kategori; yerel KaTeX ile dizgi; ad/id/LaTeX/değişken/kod üzerinde arama; kategori çipleri; TR/EN ad değişimi; URL ile paylaşılabilir durum (`?q=&cat=&lang=`) |
 | `dogrulama.html` — **Doğrulama** | JS hesap motorunun 16 kontrolü canlı çalışır (16/16 geçer, ~70–90 ms); ölçülen değerler JSON olarak; yeniden çalıştır düğmesi |
@@ -46,13 +46,21 @@ python3 -m http.server 8080
   malzeme bilyelerinde kütle = yoğunluk × küre hacmi (yarıçap değişince güncellenir); kütle, ağırlık ($m\,g_{\rm eff}$ enleme göre), yoğunluk, hacim, $C_D$, alan ve balistik katsayı $\beta=m/(C_D A)$ canlı gösterilir.
 - **Fırlatma:** irtifa, enlem, boylam, azimut, yükseliş açısı, hız, hız çerçevesi (yüzey/inertial); hızlı $v_c$, $v_{\rm esc}$, sıyıran yörünge butonları;
   **sürükle-bırak fırlatma:** 3B sahnede gezegene tıkla, yüzeyde sürükle → enlem/boylam, azimut ve yükseliş açısı; bırakınca hesaplar.
+  Gezegen dönmüşken (t ≠ 0) tıklanan sahne noktası gövde çerçevesine çevrilir; önizleme oku gezegenle birlikte döner.
 - **İtki / sekme / çözüm:** yok / impuls / sürekli (F, Isp, yakıt, azami süre, yön: prograde/retrograde/radyal/normal/sabit vektör);
   sekme aç/kapa, $e_n$, $\mu_f$; yöntem, tur sayısı veya süre, durdurma yarıçapı, azami adım, RK4 dt, örnek sayısı, azami sekme.
 - **Göstergeler:** 22 kart (canlı zaman, hız, irtifa, $r$, $\varepsilon$, $h$, konik sınıf, $a$, $e$, $r_p$, $r_a$, $T$, $i$, $v_{\rm esc}$, $v_c$, $v_\infty$,
   kütle, ağırlık, sonuç, enerji eşiği, SOI, sekme sayısı); "Gösterge filtresi" ile aç/kapa, seçim kalıcı.
 - **Tanılama sekmesi:** olaylar, entegrasyon süresi, korunum sapmaları, çok turlu geçişler, RK4/Kepler/ RK45 karşılaştırma tablosu, mesajlar.
+- **Görsel dönüş:** dönen gezegen modellerinde (dönen küre / dönen + basık J2) yüzey dokusu, başlangıç halkası ve yer izi
+  **fiziksel ω·t açısıyla** döner (Three.js +Y = fizik +z; retrogradda ters yön). Yüzey dokusu gezegen türüne göre prosedürel üretilir
+  (Dünya: kıtalar + buz kutupları; Mars/Merkür/Ay: kraterler; Jüpiter/Satürn/Uranüs/Neptün: bantlar + leke; Europa/Enceladus/Mimas: çatlaklar; gezengenek: kaya/demir/buz).
+  HUD'daki "↻ T = … · açı = …°" satırı anlık dönüş açısını gösterir. Oynatma hızlarında **Dönme / 8 sn** seçeneği (bir tam görsel dönüş 8 s) dönüşü net gösterir.
+- **Tur sayısı / çok turlu yörünge:** zaman çubuğundaki **Tur** kutusu (veya Çözüm → Tur sayısı) kaç yörünge turunun hesaplanacağını belirler;
+  değiştirince sabit süre temizlenir ve otomatik süre = tur × periyot ile yeniden hesaplanır. Motor tüm turları entegre eder, sahne
+  **hesaplanan tüm turları** turuncu tüple çizer (J2'de presesyon rozeti); mavi iz yalnızca topun o ana kadar geçtiği yoldur.
 - **Görüntüleme:** kamera modları (otomatik çerçeve, sabit, top takibi, serbest; kısayol 1–4), "Sığdır", 8 katman (gezegen, yörünge, iz,
-  hız vektörü, SOI, apsisler, yer izi, yıldızlar) kalıcı; zaman kaydırıcısı, oynat/duraklat (boşluk), hız (0.25×–8×, tur/8), döngü,
+  hız vektörü, SOI, apsisler, yer izi, yıldızlar) kalıcı; zaman kaydırıcısı, oynat/duraklat (boşluk), hız (1×–1000×, tur/8, **dönme/8**), döngü,
   olay çipleriyle olaya atlama, ok tuşlarıyla adım adım ilerleme.
 - **Dışa aktarım:** PNG ekran görüntüsü (WebGL tuvali), **GLB** sahne (gezegen + yörünge + iz + işaretler + top; glTF 2.0 binary), JSON senaryo.
 - **Kısayollar:** `Ctrl+Enter` hesapla, `Boşluk` oynat/duraklat, `←/→` (±`Shift` 10 kat) zaman, `1–4` kamera, `Esc` sürükle-bırak iptal; Yardım penceresi.
@@ -76,7 +84,7 @@ npm test                                # aynısı (tests/*.test.mjs)
 # Playwright uçtan uca (gerçek Chromium; WebGL için swiftshader):
 #   pip install playwright && python3 -m playwright install chromium
 # Sunucu ayrı terminalde: cd web && python3 -m http.server 8080
-python3 tests/e2e_web.py               # 144 kontrol: index, teknik, formüller, doğrulama, mobil
+python3 tests/e2e_web.py               # 160 kontrol: index, teknik, formüller, doğrulama, mobil
 ORBITCAD_BASE=http://127.0.0.1:8765/ python3 tests/e2e_web.py
 ```
 
@@ -121,7 +129,7 @@ web/
 ├── vendor/three/           # three.module.js, three.core.js, addons (OrbitControls, GLTFExporter) — 0.188.0
 ├── vendor/katex/           # katex.min.js/css + fontlar — 0.16.22
 ├── tests/core.test.mjs     # Node testleri (14)
-├── tests/e2e_web.py        # Playwright uçtan uca (144 kontrol)
+├── tests/e2e_web.py        # Playwright uçtan uca (160 kontrol)
 ├── gen_data.py             # Python preset/formül kayıtlarından JS verisi üretir
 └── package.json            # "type": "module"; npm test / npm run serve
 ```

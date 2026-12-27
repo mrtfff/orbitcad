@@ -130,7 +130,7 @@ Outputs are stored under `arac/cikti/ornek-*/` (JSON, CSV, PNG); the speed sweep
 
 > **Status:** The design in this section is implemented under `web/`: pure JS ES modules (core in `web/js/`), a Three.js 0.188 3D viewport, a local KaTeX 0.16 formulas page, a 2D technical drawing page (SVG + PNG + DXF R12), and in-browser validation (16 checks). Everything runs offline (vendored files in `web/vendor/`).
 > Run: `cd web && python3 -m http.server 8080` → `http://127.0.0.1:8080/`. Pages: `index.html` (3D), `teknik.html`, `formuller.html`, `dogrulama.html`.
-> Tests: `cd web && node --test tests/core.test.mjs` (14 tests) and `python3 tests/e2e_web.py` (Playwright, 144 checks, real browser). Adaptive Dormand–Prince RK45 + RK4 + analytic Kepler comparison is used instead of DOP853; details in `web/README.md`.
+> Tests: `cd web && node --test tests/core.test.mjs` (14 tests) and `python3 tests/e2e_web.py` (Playwright, 160 checks, real browser). Adaptive Dormand–Prince RK45 + RK4 + analytic Kepler comparison is used instead of DOP853; details in `web/README.md`.
 
 ### 7.5.1 Pages
 
@@ -196,7 +196,7 @@ User note (2026-12-27): "we need a real kind of CAD software". The final product
 | Web/CAD: JS core port (RK45/RK4/Kepler, events, diagnostics) + Three.js 3D viewport | Done (`web/js/`, `web/index.html`) |
 | Web/CAD: planet/object/thrust/bounce forms, drag-to-launch, camera, layers, metrics, localStorage, JSON/PNG/GLB | Done (`web/js/app3d.js`, `viewer3d.js`) |
 | Web/CAD: 2D technical drawing page (layers, SVG/PNG/DXF) + formulas (KaTeX) + validation pages | Done (`teknik.html`, `formuller.html`, `dogrulama.html`) |
-| Web/CAD tests: Node unit (14) + Playwright E2E (144 checks) | Done (`web/tests/`) |
+| Web/CAD tests: Node unit (14) + Playwright E2E (160 checks) | Done (`web/tests/`) |
 | Web/CAD extra CAD features: STEP/STL/3MF export, measurement tools, advanced dimensioning, PDF | Next |
 | Python CAD export: STEP/STL/3MF + advanced dimensioned drawing | Next |
 | User testing, accessibility, performance | Later |

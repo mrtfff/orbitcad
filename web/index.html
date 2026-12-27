@@ -215,6 +215,7 @@
             <div class="field"><label for="maxBounces">Azami sekme</label><input id="maxBounces" type="number" step="1" min="1" value="50"></div>
           </div>
         </details>
+        <p class="hint">Otomatik süre = tur sayısı × yörünge periyodu; tüm turlar hesaplanır ve sahneye çizilir. Zaman çubuğundaki <b>Tur</b> kutusu da aynı değeri anında değiştirir. Sabit süre girilirse tur sayısı yok sayılır. Oynatırken mavi iz topun geçtiği yolu, turuncu tüp ise hesaplanan tüm yörüngeyi gösterir.</p>
       </section>
     </div>
     <div class="runbar">
@@ -231,6 +232,7 @@
         <div class="hud-kicker">AKTİF MODEL</div>
         <div class="hud-title" id="hudPlanetName">—</div>
         <div class="hud-sub" id="hudPlanetSub">—</div>
+        <div class="hud-sub hud-rotation" id="hudRotation">—</div>
       </div>
     </div>
     <div class="hud hud-right">
@@ -255,9 +257,11 @@
       <div class="timeline-row timeline-sub">
         <span class="timeline-info" id="timelineInfo">—</span>
         <div class="timeline-controls">
+          <label class="speed-label rev-label" title="Kaç yörünge turu hesaplanacak? Değiştirince otomatik süre = tur × periyot ile yeniden hesaplanır; tüm turlar çizilir (sabit süre alanı temizlenir).">Tur <input id="revolutionsQuick" type="number" min="0.25" max="100" step="0.25" value="3" aria-label="Hesaplanacak tur sayısı"></label>
           <label class="speed-label">Hız <select id="speedSelect">
             <option value="1">1×</option><option value="10">10×</option><option value="100">100×</option>
             <option value="1000">1000×</option><option value="period">Tur / 8 sn</option>
+            <option value="rotation">Dönme / 8 sn</option>
           </select></label>
           <label class="check-inline"><input type="checkbox" id="loopCheck"> döngü</label>
         </div>
@@ -333,6 +337,8 @@
     </ul>
     <p><strong>Gezegen girdileri:</strong> R, M, g, ρ'den iki tanesi bağımsızdır (üstteki iki açılır listeden seçilir); diğer ikisi otomatik türetilir. Kütle, yarıçap, yer çekimi, yoğunluk, dönme, basıklık, J2, atmosfer ve SOI değiştirilebilir; gezegen localStorage'a kaydedilir.</p>
     <p><strong>Nesne:</strong> Hazır spor topu veya malzeme (ahşap, çelik, taş, osmiyum…) şablonları; yarıçap değişince malzeme yoğunluğundan kütle hesaplanır. Kütle, ağırlık ve yoğunluk anında gösterilir.</p>
+    <p><strong>Dönüş:</strong> Dönen gezegen modellerinde yüzey (kıtalar, kraterler, bantlar), başlangıç halkası ve yer izi fiziksel ω·t açısıyla birlikte döner; HUD'daki "açı" anlık dönüş açısıdır. Dönüşü net görmek için oynatma hızını <em>Dönme / 8 sn</em> yapın.</p>
+    <p><strong>Tur sayısı:</strong> Zaman çubuğundaki <em>Tur</em> kutusu (veya Çözüm → Tur sayısı) kaç yörünge turunun hesaplanacağını belirler; otomatik süre = tur × periyot. Hesaplanan tüm turlar turuncu tüple çizilir (J2'de presesyon rozeti), mavi iz ise topun o ana kadar geçtiği yoldur.</p>
     <p><strong>Doğrulama:</strong> Sağ üstteki "Doğrulama" sayfasında 16 kontrol canlı çalışır; Python aracındaki 19 kontrol ve 26 pytest ile aynı fizik çekirdeği hedeflenir.</p>
   </div>
 </dialog>

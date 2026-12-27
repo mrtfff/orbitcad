@@ -22,6 +22,8 @@ export class Viewer3D {
     this.dragMode = false;
     this._lastFollowBall = new THREE.Vector3();
     this._groundTrackPoints = null;
+    this.spinAngle = 0; // gezegenin görsel dönüş açısı [rad] (fizik +z ekseni = Three.js +Y)
+    this._planetTexCache = new Map();
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -101,9 +103,9 @@ export class Viewer3D {
   }
 
   _buildPlanetDefault() {
-    this.planetMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 72, 48), new THREE.MeshStandardMaterial({ color: 0x2f6fb3, roughness: 0.62, metalness: 0.12, emissive: 0x08182c, emissiveIntensity: 0.55 }));
+    this.planetMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ color: 0x2f6fb3, roughness: 0.8, metalness: 0.04, emissive: 0x08182c, emissiveIntensity: 0.5 }));
     this.planetMesh.name = 'Planet';
-    this.planetWire = new THREE.Mesh(new THREE.SphereGeometry(1.003, 36, 24), new THREE.MeshBasicMaterial({ color: 0x8fd4ff, wireframe: true, transparent: true, opacity: 0.11, depthWrite: false }));
+    this.planetWire = new THREE.Mesh(new THREE.SphereGeometry(1.003, 36, 24), new THREE.MeshBasicMaterial({ color: 0x8fd4ff, wireframe: true, transparent: true, opacity: 0.055, depthWrite: false }));
     this.planetWire.name = 'PlanetGrid';
     this.planetGroup.add(this.planetMesh, this.planetWire);
     // ekvator çemberi ve dönme ekseni
@@ -130,6 +132,188 @@ export class Viewer3D {
     g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,210,120,0.6)'); g.addColorStop(1, 'rgba(255,160,60,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  }
+
+  // --- prosedürel gezegen yüzeyi (CanvasTexture 1024×512, eşdikdörtgen) ---
+  // Dönüşün görselde belli olması için kıtalar / kraterler / bantlar / çatlaklar çizilir;
+  // doku gövde çerçevesine sabittir ve gezegenle birlikte döner.
+  _planetKind(planet) {
+    const n = (planet.name || '').toLocaleLowerCase('tr').trim();
+    if (n.includes('dünya') || n.includes('dunya') || n.includes('earth')) return 'earth';
+    if (n === 'ay' || n.includes('moon')) return 'moon';
+    if (n.includes('mars')) return 'mars';
+    if (n.includes('merkür') || n.includes('merkur') || n.includes('mercury')) return 'mercury';
+    if (n.includes('venüs') || n.includes('venus')) return 'venus';
+    if (n.includes('jüpiter') || n.includes('jupiter')) return 'jupiter';
+    if (n.includes('satürn') || n.includes('saturn')) return 'saturn';
+    if (n.includes('uranüs') || n.includes('uranus')) return 'uranus';
+    if (n.includes('neptün') || n.includes('neptune')) return 'neptune';
+    if (n.includes('plüton') || n.includes('pluto')) return 'pluto';
+    if (n.includes('titan')) return 'titan';
+    if (n.includes('europa') || n.includes('enceladus') || n.includes('mimas')) return 'ice';
+    if (n.includes('buz')) return 'ice';
+    if (n.includes('demir')) return 'iron';
+    if (n.includes('kaya') || n.includes('gezengenek')) return 'rock';
+    if (n.includes('seres') || n.includes('ceres') || n.includes('vesta')) return 'rock';
+    return 'earth';
+  }
+
+  _planetTexture(kind) {
+    if (this._planetTexCache.has(kind)) return this._planetTexCache.get(kind);
+    const W = 1024, H = 512; // çizim koordinatları; tuval 2× çözünürlükte (2048×1024)
+    const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+    const g = cv.getContext('2d');
+    g.scale(2, 2);
+    // deterministik PRNG (tür başına sabit tohum)
+    let seed = ([0, 11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127, 131, 149].reduce((a, b) => a + b, 0) + kind.length * 977 + kind.charCodeAt(0) * 31) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const R = (a, b) => a + (b - a) * rnd();
+    const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+    const fillGrad = (stops) => {
+      const gr = g.createLinearGradient(0, 0, 0, H);
+      for (const [t, c] of stops) gr.addColorStop(t, c);
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    };
+    const blob = (x, y, rx, ry, color, alpha = 1) => {
+      g.save(); g.globalAlpha = alpha; g.fillStyle = color;
+      g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    };
+    const noiseBlobs = (count, colors, rMin, rMax, alpha) => {
+      for (let i = 0; i < count; i++) blob(R(0, W), R(0, H), R(rMin, rMax), R(rMin, rMax) * R(0.5, 0.95), pick(colors), alpha * R(0.45, 1));
+    };
+    const caps = (color, hMin, hMax) => {
+      for (let x = -24; x < W + 24; x += 22) {
+        blob(x + R(0, 22), 0, R(18, 32), R(hMin, hMax), color, 0.96);
+        blob(x + R(0, 22), H, R(18, 32), R(hMin, hMax), color, 0.96);
+      }
+    };
+    const craters = (count, dark, light, rMin = 2, rMax = 12) => {
+      for (let k = 0; k < count; k++) {
+        const x = R(0, W), y = R(0, H), r = R(rMin, rMax);
+        blob(x, y, r, r * R(0.85, 1), dark, 0.34);
+        blob(x + r * 0.12, y + r * 0.12, r * 0.7, r * 0.65, light, 0.25);
+        g.save(); g.globalAlpha = 0.42; g.strokeStyle = light; g.lineWidth = Math.max(0.8, r * 0.15);
+        g.beginPath(); g.arc(x, y, r, 0.1 * Math.PI, 0.9 * Math.PI); g.stroke(); g.restore();
+      }
+    };
+    const graticule = (alpha = 0.06, eqAlpha = 0.14) => {
+      g.save(); g.lineWidth = 1; g.strokeStyle = `rgba(255,255,255,${alpha})`;
+      for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo(W * i / 12, 0); g.lineTo(W * i / 12, H); g.stroke(); }
+      for (let j = 1; j < 8; j++) { g.beginPath(); g.moveTo(0, H * j / 8); g.lineTo(W, H * j / 8); g.stroke(); }
+      g.strokeStyle = `rgba(255,255,255,${eqAlpha})`; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+      g.restore();
+    };
+    const gasGiant = (bands, spot, bandMin = 10, bandMax = 34) => {
+      let y = 0;
+      while (y < H) {
+        const h = R(bandMin, bandMax);
+        g.fillStyle = pick(bands); g.fillRect(0, y - 1, W, h + 2);
+        for (let k = 0; k < 6; k++) blob(R(0, W), y + h / 2 + R(-4, 4), R(40, 130), R(2, 6), pick(bands), 0.35);
+        y += h;
+      }
+      const dark = g.createLinearGradient(0, 0, 0, H);
+      dark.addColorStop(0, 'rgba(0,0,0,0.34)'); dark.addColorStop(0.14, 'rgba(0,0,0,0)');
+      dark.addColorStop(0.86, 'rgba(0,0,0,0)'); dark.addColorStop(1, 'rgba(0,0,0,0.34)');
+      g.fillStyle = dark; g.fillRect(0, 0, W, H);
+      if (spot) {
+        blob(spot.x, spot.y, spot.rx, spot.ry, spot.color, 0.88);
+        blob(spot.x, spot.y, spot.rx * 0.62, spot.ry * 0.6, spot.color2 || spot.color, 0.75);
+      }
+      graticule(0.04, 0.09);
+    };
+
+    if (kind === 'earth') {
+      fillGrad([[0, '#0a2140'], [0.5, '#134273'], [1, '#0a2140']]);
+      const land = ['#2f7d4f', '#3a8b57', '#4f8f4e', '#6f8f4a', '#8a7c4d'];
+      for (let k = 0; k < 9; k++) {
+        let px = R(40, W - 40), py = R(85, H - 85);
+        const col = pick(land), nB = Math.floor(R(8, 15));
+        for (let b = 0; b < nB; b++) {
+          const rx = R(24, 78), ry = R(14, 48);
+          blob(px, py, rx, ry, col, 0.96);
+          blob(px - rx * 0.2, py - ry * 0.25, rx * 0.5, ry * 0.45, '#7da85c', 0.32);
+          px += R(-68, 68); py += R(-42, 42);
+        }
+      }
+      for (let k = 0; k < 28; k++) blob(R(0, W), R(36, H - 36), R(28, 90), R(3.5, 9), '#ffffff', 0.085);
+      caps('#eef6ff', 14, 34);
+      graticule(0.055, 0.15);
+    } else if (kind === 'mars') {
+      fillGrad([[0, '#78381f'], [0.5, '#b65a3a'], [1, '#78381f']]);
+      noiseBlobs(42, ['#8f4529', '#c76d47', '#6e311d', '#d98c63'], 28, 105, 0.32);
+      craters(55, '#5e2c1a', '#d58a63', 2, 10);
+      caps('#f3e6dc', 8, 15);
+      graticule(0.045, 0.11);
+    } else if (kind === 'moon' || kind === 'mercury') {
+      const base = kind === 'moon' ? ['#666c77', '#8e95a1', '#666c77'] : ['#5f5a54', '#89837b', '#5f5a54'];
+      fillGrad([[0, base[0]], [0.5, base[1]], [1, base[2]]]);
+      noiseBlobs(34, kind === 'moon' ? ['#565c67', '#9aa2ae', '#787f8b'] : ['#524d47', '#97918a', '#736d66'], 36, 120, 0.38);
+      craters(90, '#3f434b', '#c2c8d2', 2, 12);
+      graticule(0.045, 0.1);
+    } else if (kind === 'venus') {
+      fillGrad([[0, '#8a6a3c'], [0.5, '#d3b072'], [1, '#8a6a3c']]);
+      for (let k = 0; k < 46; k++) {
+        const col = pick(['#e6cc95', '#b8935a', '#f0dcae', '#a17f4b']);
+        g.save(); g.globalAlpha = 0.24; g.strokeStyle = col; g.lineWidth = R(4, 14); g.lineCap = 'round';
+        const y = R(20, H - 20), x = R(-60, W - 120), len = R(160, 420);
+        g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + len * 0.33, y + R(-26, 26), x + len * 0.66, y + R(-26, 26), x + len, y + R(-14, 14)); g.stroke();
+        g.restore();
+      }
+      graticule(0.04, 0.1);
+    } else if (kind === 'jupiter') {
+      gasGiant(['#c9a37a', '#b58a60', '#e3cba6', '#8f6746', '#d8b78e', '#a67a55', '#f0e0c4', '#6f4f36'], { x: W * 0.62, y: H * 0.63, rx: 50, ry: 23, color: '#c1543a', color2: '#e07a55' }, 12, 38);
+    } else if (kind === 'saturn') {
+      gasGiant(['#d9c08a', '#c2a670', '#ead7a8', '#b89a62', '#f0e3c0', '#cdb27c'], null, 12, 34);
+    } else if (kind === 'uranus') {
+      gasGiant(['#9fd8e0', '#aee2e8', '#8fcbd4', '#b9e9ee', '#97d2da'], null, 16, 44);
+    } else if (kind === 'neptune') {
+      gasGiant(['#2f5fbf', '#3a6fd0', '#2a52a8', '#4a7fe0', '#244a9a'], { x: W * 0.3, y: H * 0.6, rx: 38, ry: 17, color: '#142c66', color2: '#1d3b80' }, 14, 40);
+    } else if (kind === 'ice') {
+      fillGrad([[0, '#9fbfd4'], [0.5, '#e6f2f8'], [1, '#9fbfd4']]);
+      noiseBlobs(26, ['#f4fafd', '#c3dbe8', '#d7e9f2'], 40, 130, 0.45);
+      for (let k = 0; k < 34; k++) {
+        g.save(); g.globalAlpha = R(0.25, 0.55); g.strokeStyle = pick(['#a8613f', '#8a4d33', '#7f9bb5', '#b57a55']); g.lineWidth = R(1, 2.6); g.lineCap = 'round';
+        let x = R(0, W), y = R(30, H - 30);
+        g.beginPath(); g.moveTo(x, y);
+        const segs = Math.floor(R(3, 6));
+        for (let s = 0; s < segs; s++) { x += R(30, 110); y += R(-34, 34); g.lineTo(x, y); }
+        g.stroke(); g.restore();
+      }
+      graticule(0.05, 0.12);
+    } else if (kind === 'titan') {
+      fillGrad([[0, '#8f5a1f'], [0.5, '#d5923c'], [1, '#8f5a1f']]);
+      noiseBlobs(30, ['#e0a04a', '#b97a2e', '#f0b968', '#96622a'], 36, 130, 0.28);
+      graticule(0.04, 0.1);
+    } else if (kind === 'iron') {
+      fillGrad([[0, '#565e68'], [0.5, '#98a1ab'], [1, '#565e68']]);
+      noiseBlobs(36, ['#6e7681', '#b6bec7', '#4d545e'], 24, 110, 0.3);
+      graticule(0.06, 0.16);
+    } else { // rock / pluto
+      const pal = kind === 'pluto' ? ['#6b503c', '#b08a68', '#6b503c'] : ['#4f5a66', '#8a95a1', '#4f5a66'];
+      fillGrad([[0, pal[0]], [0.5, pal[1]], [1, pal[2]]]);
+      noiseBlobs(40, kind === 'pluto' ? ['#d8c1a2', '#8a6a52', '#5a4232'] : ['#6b7785', '#a4aeb9', '#5d6873'], 30, 110, 0.34);
+      craters(50, '#353d47', '#c4ccd6', 2, 11);
+      graticule(0.05, 0.12);
+    }
+
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.anisotropy = Math.min(8, (this.renderer.capabilities && this.renderer.capabilities.getMaxAnisotropy && this.renderer.capabilities.getMaxAnisotropy()) || 1);
+    this._planetTexCache.set(kind, tex);
+    return tex;
+  }
+
+  _applyPlanetSurface(planet) {
+    const kind = this._planetKind(planet);
+    const tex = this._planetTexture(kind);
+    const m = this.planetMesh.material;
+    m.map = tex; m.emissiveMap = tex;
+    m.color.setHex(0xffffff); m.emissive.setHex(0xffffff); m.emissiveIntensity = 0.15;
+    m.roughness = kind === 'iron' ? 0.45 : 0.82;
+    m.metalness = kind === 'iron' ? 0.35 : 0.03;
+    m.needsUpdate = true;
+    this.planetKind = kind;
   }
 
   resize() {
@@ -162,13 +346,13 @@ export class Viewer3D {
     this.planetMesh.scale.set(planet.equatorialRadius / R, planet.polarRadius / R, planet.equatorialRadius / R);
     this.planetWire.scale.copy(this.planetMesh.scale);
     this.equatorLine.scale.set(planet.equatorialRadius / R, 1, planet.equatorialRadius / R);
-    // renk: preset/gezegen adına göre hafif varyasyon
-    const name = (planet.name || '').toLowerCase();
-    let col = 0x2f6fb3;
-    if (name.includes('ay')) col = 0x8b97a8; else if (name.includes('mars')) col = 0xb65a3a; else if (name.includes('jüpiter') || name.includes('jupiter')) col = 0xb78b67;
-    else if (name.includes('venüs') || name.includes('venus')) col = 0xc9a56b; else if (name.includes('merkür')) col = 0x8c8278; else if (name.includes('kaya') || name.includes('gezengenek')) col = 0x7c8b9c;
-    else if (name.includes('buz')) col = 0x9fd4e8; else if (name.includes('demir')) col = 0x8792a1; else if (name.includes('satürn')) col = 0xc7ad7a;
-    this.planetMesh.material.color.setHex(col);
+    // yüzey dokusu (gezegen türüne göre prosedürel; dönüşte görünür)
+    this._applyPlanetSurface(planet);
+    // görsel dönüş açısını sıfırla (t = 0)
+    this.spinAngle = 0;
+    this.planetGroup.rotation.y = 0;
+    this.launchGroup.rotation.y = 0;
+    this.groundTrackGroup.rotation.y = 0;
     this.ballVisualRadius = 0.042;
 
     // --- tam yörünge tüpü
@@ -247,33 +431,27 @@ export class Viewer3D {
   _rebuildOrbitTube(result, planet) {
     this.orbitGroup.clear();
     const n = this.samplesScene.length;
-    const R = planet.radius;
     const el = result.initial_elements;
     const ts = result.samples.t;
     const total = ts[n - 1];
-    // Çok turlu bağlı yörüngede tüp için yalnızca ilk turu kullan (tekrarlanan turlar
-    // CatmullRom tüpünü kendi üzerine kapatıp bozar); diğer durumlarda tüm iz.
-    let iEnd = n - 1;
-    let closed = false;
-    if (el.period !== null && el.period > 0 && total > el.period * 1.002) {
-      let k = 0;
-      while (k + 1 < n && ts[k + 1] <= el.period * (1 + 1e-7)) k++;
-      iEnd = Math.max(2, k);
-      closed = true;
-    }
+    const singleLoop = !(el.period !== null && el.period > 0 && total > el.period * 1.002);
+    // TÜM hesaplanan süre boyunca (tüm turlar) örneklerden eğri kurulur; böylece
+    // "tur sayısı" değiştirilince kaç tur hesaplandıysa hepsi çizilir (J2'de rozet).
     const idx = [];
-    const step = Math.max(1, Math.floor((iEnd + 1) / 1400));
-    for (let i = 0; i <= iEnd; i += step) idx.push(i);
-    if (idx[idx.length - 1] !== iEnd) idx.push(iEnd);
-    let pts = idx.map((i) => this.samplesScene[i].clone());
+    const maxPts = 1500;
+    const step = Math.max(1, Math.ceil(n / maxPts));
+    for (let i = 0; i < n; i += step) idx.push(i);
+    if (idx[idx.length - 1] !== n - 1) idx.push(n - 1);
+    const pts = idx.map((i) => this.samplesScene[i].clone());
     if (pts.length < 2) return;
-    if (!closed) closed = pts[0].distanceTo(pts[pts.length - 1]) < Math.max(1e-6, this.orbitMaxR * 1e-4);
-    if (closed) {
-      // kapalı eğride başlangıç noktasını sonda tekrarlama
-      if (pts.length > 3 && pts[0].distanceTo(pts[pts.length - 1]) < Math.max(1e-5, this.orbitMaxR * 1e-3)) pts.pop();
-    }
+    // Kapalı tüp yalnızca tek turluk ve başı sonu birleşen yörüngede kullanılır; çok turlu
+    // eğri açık uçlu kurulur (kapalı eğri tekrarlanan turları bozar).
+    let closed = singleLoop && pts[0].distanceTo(pts[pts.length - 1]) < Math.max(1e-4, this.orbitMaxR * 2e-3);
+    if (closed && pts.length > 3 && pts[0].distanceTo(pts[pts.length - 1]) < Math.max(1e-5, this.orbitMaxR * 1e-3)) pts.pop();
     const curve = new THREE.CatmullRomCurve3(pts, closed, 'centripetal', 0.5);
-    const segs = Math.min(2400, Math.max(160, pts.length * 2));
+    const segs = Math.min(2600, Math.max(160, pts.length * 2));
+    this.orbitPointCount = pts.length;
+    this.orbitClosed = closed;
     const tubeR = Math.max(0.0065, Math.min(0.09, this.orbitMaxR * 0.0014));
     try {
       const tubeGeo = new THREE.TubeGeometry(curve, segs, tubeR, 8, closed);
@@ -316,7 +494,7 @@ export class Viewer3D {
     }
     if (pts.length < 2) return;
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
-    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x7ee787, transparent: true, opacity: 0.9 }));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x7ee787, transparent: true, opacity: 0.7 }));
     this.groundTrackGroup.add(line);
     this._groundTrackPoints = pts;
   }
@@ -334,11 +512,35 @@ export class Viewer3D {
     this.markersGroup.visible = this.layers.orbit || this.layers.apsides;
   }
 
-  /** Zamana göre top konumu, hız oku, iz drawRange güncelle. */
+  /**
+   * Sahne (atalet) çerçevesindeki bir fizik vektörünü gezegenin gövde çerçevesine (t = 0 yönelimi)
+   * çevirir. Görsel dönüş +ω·t olduğundan ters dönüş Y ekseni etrafında −ω·t'dir.
+   * Vektörler için de (normalize etmeden) kullanılabilir.
+   */
+  inertialToBody(vPhys) {
+    const a = this.spinAngle || 0;
+    const x = vPhys[0], y = vPhys[1], z = vPhys[2];
+    if (Math.abs(a) < 1e-15) return [x, y, z];
+    const c = Math.cos(a), s = Math.sin(a);
+    // Three.js: (X,Y,Z) = (x, z, −y)
+    const X = x, Y = z, Z = -y;
+    const Xb = X * c - Z * s, Zb = X * s + Z * c;
+    return [Xb, -Zb, Y];
+  }
+
+  /** Zamana göre gezegen dönüşü, top konumu, hız oku, iz drawRange güncelle. */
   updateAtTime(t, rPhys, vPhys, sampleIndexFloat, speedRef) {
     const R = this.planet ? this.planet.radius : 1;
     const posScene = toThree(rPhys).divideScalar(R);
     this.ball.position.copy(posScene);
+    // --- görsel dönüş: gövde çerçevesine sabit olan her şey (yüzey dokusu, başlangıç halkası,
+    // yer izi) fiziksel olarak doğru yönde (+ω·t, Three.js'te +Y ekseni) döner.
+    const omega = this.planet ? (this.planet.omega || 0) : 0;
+    const ang = omega * t;
+    this.spinAngle = ang;
+    this.planetGroup.rotation.y = ang;
+    this.launchGroup.rotation.y = ang;
+    this.groundTrackGroup.rotation.y = ang;
     // trail draw range (index oransal)
     if (this.trailLine) {
       const n = this.samplesScene.length;

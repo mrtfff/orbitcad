@@ -414,6 +414,7 @@ function applyScenario(ex, { autoRun = true } = {}) {
   // Çözüm
   $('method').value = cfgIn.method || 'rk45';
   $('revolutions').value = cfgIn.revolutions ?? 3;
+  $('revolutionsQuick').value = $('revolutions').value;
   $('durationS').value = cfgIn.duration_s === null || cfgIn.duration_s === undefined ? '' : formatInput(cfgIn.duration_s, 9);
   $('stopRadiusKm').value = cfgIn.stop_radius === null || cfgIn.stop_radius === undefined ? '' : formatInput(cfgIn.stop_radius / 1000, 9);
   $('maxStepS').value = cfgIn.max_step === null || cfgIn.max_step === undefined ? '' : formatInput(cfgIn.max_step, 8);
@@ -746,6 +747,27 @@ function sampleIndexAt(t) {
   const f = (t - ts[lo]) / (ts[hi] - ts[lo] || 1);
   return lo + f;
 }
+function revsInfoText(res, total) {
+  const per = res.initial_elements.period;
+  if (!(per > 0)) return '';
+  return ` · ${fmtNum(total / per, 4)} tur`;
+}
+function updateRotationHud() {
+  const el = $('hudRotation'); if (!el) return;
+  const p = state.planet;
+  if (!p) { el.textContent = ''; return; }
+  if (!p.isRotating || Math.abs(p.omega) < 1e-15) {
+    el.textContent = p.isOblate ? 'Dönme: yok (sabit oblate)' : 'Dönme: yok (sabit küre)';
+    el.title = '';
+    return;
+  }
+  const T = p.rotationPeriod;
+  let perTxt = '—';
+  if (Number.isFinite(T)) perTxt = T < 72 * 3600 ? `${fmtNum(T / 3600, 5)} sa` : `${fmtNum(T / 86400, 4)} gün`;
+  const deg = ((((state.viewer && state.viewer.spinAngle) || 0) * C.RAD2DEG) % 360 + 360) % 360;
+  el.textContent = `↻ T = ${perTxt} · açı = ${fmtNum(deg, 5)}°`;
+  el.title = `Görsel dönüş fiziksel ω·t ile aynıdır (${p.omega < 0 ? 'retrograd / batı' : 'prograd / doğu'}). Dönüşü net görmek için oynatma hızını "Dönme / 8 sn" yap.`;
+}
 function updateTimelineUI() {
   const res = state.result;
   if (!res) return;
@@ -753,7 +775,8 @@ function updateTimelineUI() {
   $('timeSlider').max = String(T);
   $('timeSlider').value = String(Math.min(state.currentTime, T));
   $('timeLabel').textContent = `${fmtTime(state.currentTime)} / ${fmtTime(T)}`;
-  $('timelineInfo').textContent = `t = ${fmtNum(state.currentTime, 6)} s · toplam ${fmtNum(T, 6)} s · ${res.samples.t.length} örnek`;
+  $('timelineInfo').textContent = `t = ${fmtNum(state.currentTime, 6)} s · toplam ${fmtNum(T, 6)} s${revsInfoText(res, T)} · ${res.samples.t.length} örnek`;
+  updateRotationHud();
   const chips = [];
   const ev = res.events, ed = res.escape_definitions;
   if (ed.energy_threshold.time_s !== null) chips.push(['energy', 'Enerji eşiği', ed.energy_threshold.time_s]);
@@ -780,18 +803,24 @@ function refreshAtCurrentTime(dt) {
   state.viewer.render(dt);
   $('timeSlider').value = String(t);
   $('timeLabel').textContent = `${fmtTime(t)} / ${fmtTime(total)}`;
-  $('timelineInfo').textContent = `t = ${fmtNum(t, 6)} s · toplam ${fmtNum(total, 6)} s · ${res.samples.t.length} örnek`;
+  $('timelineInfo').textContent = `t = ${fmtNum(t, 6)} s · toplam ${fmtNum(total, 6)} s${revsInfoText(res, total)} · ${res.samples.t.length} örnek`;
+  updateRotationHud();
   updateMetricCards();
 }
 let lastTs = 0;
 function frameLoop(ts) {
-  const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+  const dt = Math.min(0.1, (ts - lastTs) / 1000 || 0.016); // yavaş makinelerde (>=10 fps) oynatma hızı düşmesin
   lastTs = ts;
   if (state.result) {
     if (state.playing) {
       const T = state.result.samples.t[state.result.samples.t.length - 1];
       const sp = $('speedSelect').value;
-      const rate = sp === 'period' ? (state.result.initial_elements.period ? state.result.initial_elements.period / 8 : T / 8) : Number(sp);
+      let rate;
+      if (sp === 'period') rate = (state.result.initial_elements.period || T) / 8;
+      else if (sp === 'rotation') {
+        const rp = state.planet && state.planet.isRotating && Number.isFinite(state.planet.rotationPeriod) ? state.planet.rotationPeriod : (state.result.initial_elements.period || T);
+        rate = rp / 8; // bir tam görsel dönüş 8 saniyede
+      } else rate = Number(sp);
       state.currentTime += dt * rate;
       if (state.currentTime >= T) {
         if ($('loopCheck').checked) state.currentTime = state.currentTime % T;
@@ -831,18 +860,24 @@ function toast(msg, type = '', ms = 3200) {
 // ---------------------------------------------------------------------------
 function setDragMode(on) {
   state.dragMode = on;
+  if (on && state.playing) { state.playing = false; $('btnPlay').textContent = '▶'; } // sürükleme sırasında zaman durur
   state.viewer.setDragMode(on);
   $('btnDragLaunch').setAttribute('aria-pressed', on ? 'true' : 'false');
   $('btnDragLaunch').textContent = on ? '🎯 Sürükle-bırak AKTİF — kapatmak için tıkla' : '🎯 Sürükle-bırak fırlatma (3B sahnede)';
   $('dragBanner').hidden = !on;
   if (!on) { state.dragState = null; if (state.planet) state.viewer.setLaunchPreview([0, 0, 0], [0, 0, 1], false); }
 }
-function updatePreviewFromControls(site) {
-  const lat = (Number($('launchLat').value) || 0) * C.DEG, lon = (Number($('launchLon').value) || 0) * C.DEG;
+// Önizleme oku gövde çerçevesinde (t = 0 yönelimi) tutulur; launchGroup gezegenle birlikte
+// döndüğü için gezegen hangi açıdaysa ok da yüzeydeki güncel yerinde görünür.
+function previewBodyPoint(up) {
+  const rs = state.planet.surfaceRadiusDir(up);
+  return up.map((v) => v * rs * 1.01);
+}
+function updatePreviewFromControls() {
   const { up, east, north } = localFrame(Number($('launchLat').value) || 0, Number($('launchLon').value) || 0);
   const az = (Number($('launchAz').value) || 0) * C.DEG, elv = (Number($('launchElev').value) || 0) * C.DEG;
   const dir = C.normalize(C.add(C.scale(C.add(C.scale(east, Math.sin(az)), C.scale(north, Math.cos(az))), Math.cos(elv)), C.scale(up, Math.sin(elv))));
-  state.viewer.setLaunchPreview(site.pointPhys, dir, true);
+  state.viewer.setLaunchPreview(previewBodyPoint(up), dir, true);
 }
 function setupDragLaunch() {
   const canvas = state.viewer.renderer.domElement;
@@ -851,12 +886,15 @@ function setupDragLaunch() {
     if (!state.dragMode) return;
     const hit = state.viewer.pickPlanet(ev.clientX, ev.clientY);
     if (!hit) return;
-    const lat = Math.asin(C.clamp(hit.dirPhys[2], -1, 1)) * C.RAD2DEG;
-    const lon = Math.atan2(hit.dirPhys[1], hit.dirPhys[0]) * C.RAD2DEG;
+    // tıklanan nokta sahnenin (atalet) çerçevesindedir; gezegen dönmüş olabileceğinden
+    // gövde çerçevesine çevrilir (fizikte enlem/boylam gövdeye sabittir).
+    const dirBody = C.normalize(state.viewer.inertialToBody(hit.dirPhys));
+    const lat = Math.asin(C.clamp(dirBody[2], -1, 1)) * C.RAD2DEG;
+    const lon = Math.atan2(dirBody[1], dirBody[0]) * C.RAD2DEG;
     $('launchLat').value = formatInput(lat, 6); $('launchLon').value = formatInput(lon, 6);
     updateObjectComputed();
-    state.dragState = { site: hit, startX: ev.clientX, startY: ev.clientY, moved: false };
-    state.viewer.setLaunchPreview(hit.pointPhys, hit.dirPhys, true);
+    state.dragState = { site: { pointScene: hit.pointScene, dirBody }, startX: ev.clientX, startY: ev.clientY, moved: false };
+    state.viewer.setLaunchPreview(previewBodyPoint(dirBody), dirBody, true);
     canvas.setPointerCapture(ev.pointerId);
     ev.preventDefault();
   });
@@ -867,7 +905,8 @@ function setupDragLaunch() {
     const hit = state.viewer.planeHit(ev.clientX, ev.clientY, st.site.pointScene);
     if (!hit) return;
     const dThree = hit.clone().sub(st.site.pointScene);
-    const dPhys = [dThree.x, -dThree.z, dThree.y];
+    // sürükleme vektörü sahne (atalet) çerçevesinde ölçülür → gövde çerçevesine çevrilir
+    const dPhys = state.viewer.inertialToBody([dThree.x, -dThree.z, dThree.y]);
     const lat = Number($('launchLat').value) || 0, lon = Number($('launchLon').value) || 0;
     const { up, east, north } = localFrame(lat, lon);
     const cu = C.dot(dPhys, up), ce = C.dot(dPhys, east), cn = C.dot(dPhys, north);
@@ -879,7 +918,7 @@ function setupDragLaunch() {
     const elv = C.clamp(Math.atan2(cu, Math.max(hor, 1e-12)) * C.RAD2DEG, -15, 90);
     $('launchElev').value = formatInput(elv, 5);
     st.moved = true;
-    updatePreviewFromControls(st.site);
+    updatePreviewFromControls();
     ev.preventDefault();
   });
   const finish = (ev) => {
@@ -1098,6 +1137,30 @@ function init() {
   $('btnHelp').addEventListener('click', () => $('helpDialog').showModal());
   $('btnCloseHelp').addEventListener('click', () => $('helpDialog').close());
   $('helpDialog').addEventListener('click', (e) => { if (e.target === $('helpDialog')) $('helpDialog').close(); });
+
+  // ---- zaman çubuğundaki hızlı "Tur sayısı" (kaç yörünge hesaplanacak)
+  $('revolutionsQuick').value = $('revolutions').value;
+  $('revolutionsQuick').addEventListener('change', () => {
+    let v = Number($('revolutionsQuick').value);
+    if (!Number.isFinite(v) || !(v > 0)) { v = 3; }
+    // en az 0.25 tur, en çok 100 tur
+    v = Math.min(100, Math.max(0.25, v));
+    $('revolutionsQuick').value = String(v);
+    $('revolutions').value = String(v);
+    if ($('durationS').value.trim() !== '') $('durationS').value = ''; // sabit süre tur sayısını ezer; temizle
+    runFromUI();
+    if (state.result) {
+      const per = state.result.initial_elements.period;
+      if (per > 0) toast(`Tur sayısı ${fmtNum(v, 4)} → toplam süre ${fmtTime(per * v)}; ${fmtNum(v, 4)} turun tamamı hesaplandı ve çizildi.`, 'success', 2600);
+      else toast('Yörünge bağlı değil (kaçış/çarpma): tur sayısı uygulanmaz; süre otomatik belirlenir.', '', 3200);
+      // yörünge katmanı kapalıysa kullanıcı sonucu görebilsin diye aç
+      if (!state.layers.orbit) { state.layers.orbit = true; $('layerOrbit').checked = true; state.viewer.setLayers(state.layers); store.set('orbitcad.layers.v1', state.layers); }
+    }
+  });
+  $('revolutions').addEventListener('change', () => {
+    const v = Number($('revolutions').value);
+    if (Number.isFinite(v) && v > 0) $('revolutionsQuick').value = String(v);
+  });
 
   // ---- kamera / katmanlar
   $('cameraMode').addEventListener('change', (e) => { state.cameraMode = e.target.value; state.viewer.setCameraMode(state.cameraMode); store.set('orbitcad.cameraMode', state.cameraMode); });
