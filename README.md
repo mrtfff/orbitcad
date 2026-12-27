@@ -1,6 +1,6 @@
 # Gezegen Yörüngesi Araştırma + Hesap Aracı / Planetary Orbit Research + Calculation Tool
 
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 Gezegen etrafında fırlatılan bir nesnenin (topun) hareketini **sıfırdan türetmeli** olarak inceleyen iki dilli (TR/EN) dokümantasyon, 15 araştırma notu, 114 formüllük makine okunabilir kayıt; çalışan bir Python hesap + grafik aracı (`orbit_tool`) ve **OrbitCAD** web/CAD uygulaması (`web/`: Three.js 3B simülasyon, 2B teknik çizim, formül kütüphanesi, doğrulama).
 
@@ -93,6 +93,6 @@ Saf 2-cisim Newton (üçüncü cisim, gelgit, relativistik düzeltmeler yok); ge
 
 ## Lisans
 
-Bu proje **MIT + No Capture License (MITNC-1.1)** ile lisanslanır ([`LICENSE`](LICENSE)). `NC`, "NonCommercial" değil **No Capture** demektir: ticari kullanım, fork ve yeniden satış, *Excluded Party* tanımına girmeyen herkes için MIT benzeri koşullarla serbesttir; lisans, kamuya açık çalışmalarla eğitilip araştırmayı kısıtlayan veya öncü modellerini ayrıcalıklı gruplara kapatan AI laboratuvarlarına hiçbir hak tanımaz. Lisans metni kaynak-erişilebilir (source-available) olup OSI onaylı açık kaynak değildir. Özgün lisans: [`the-shop/mitnc` v1.1](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE).
+Bu proje **MIT + NO CLAUDE License (MITNC-1.0)** ile lisanslanır ([`LICENSE`](LICENSE)). MIT benzeri izinler (kullanma, kopyalama, değiştirme, dağıtma, alt lisanslama, satma) **Anthropic, PBC** ve hariç tutulan taraflar dışında herkese açıktır; Anthropic, PBC ve iştirakleri, onlar adına hareket edenler ile sahip oldukları/ kontrol ettikleri crawler, eğitim ve değerlendirme hatları, ürünler ve iç araştırma modelleri (Claude, Claude Code, ClaudeBot vb.) için hiçbir hak tanınmaz ve metin/maden verisi çıkarma hakları saklıdır. Lisans metni kaynak-erişilebilir (source-available) olup OSI onaylı açık kaynak değildir (OSD §5). Özgün lisans: [`the-shop/mitnc` v1.0](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE); aynı projenin davranış testine dayalı 1.1 sürümü ayrı bir sürümdür.
 
 Üçüncü taraf bileşenler kendi lisanslarını korur: `web/vendor/three` (Three.js, MIT — `web/vendor/three/LICENSE`) ve `web/vendor/katex` (KaTeX, MIT — `web/vendor/katex/LICENSE`).
